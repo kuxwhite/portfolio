@@ -119,32 +119,33 @@ function EdgeSlices({ thickness, inset = 0 }: { thickness: number; inset?: numbe
 
 /** Hover iridescence: a soft mint–lemon–sky band drifting across the gradient with the cursor. */
 function Sheen({ x, y, strength, mirror, scene }: { x: MotionValue<number>; y: MotionValue<number>; strength: MotionValue<number>; mirror?: boolean; scene?: boolean }) {
-  const pos = useTransform(() => {
-    const horizontal = (mirror ? 1 - x.get() : x.get()) * 100;
-    const vertical = scene ? 15 + y.get() * 70 : 50;
-    return horizontal + "% " + vertical + "%";
-  });
+  const width = scene ? 2.35 : 2.6;
+  const height = scene ? 1.75 : 1;
+  const tx = useTransform(x, (v) => W * (1 - width) * (mirror ? 1 - v : v));
+  const ty = useTransform(y, (v) => H * (1 - height) * (scene ? 0.15 + v * 0.7 : 0.5));
   return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-soft-light" style={{ borderRadius: RADIUS }}>
     <motion.div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+      className="absolute top-0 left-0"
       style={{
-        borderRadius: RADIUS,
+        width: W * width, height: H * height, x: tx, y: ty,
         backgroundImage: scene
           ? "linear-gradient(118deg, transparent 12%, rgb(160 245 200 / 0.12) 27%, rgb(204 255 224 / 0.78) 43%, rgb(253 255 198 / 0.63) 50%, rgb(148 237 246 / 0.43) 63%, transparent 79%)"
           : "linear-gradient(115deg, transparent 20%, rgb(190 255 215 / 0.55) 38%, rgb(255 250 180 / 0.45) 50%, rgb(170 225 255 / 0.5) 62%, transparent 80%)",
-        backgroundSize: scene ? "235% 175%" : "260% 100%",
-        backgroundPosition: pos,
         opacity: strength,
       }}
     />
+    </div>
   );
 }
 
 function Face({ back, thickness, scene, children }: { back?: boolean; thickness: number; scene?: boolean; children: ReactNode }) {
   const content = (
     <>
-      <Svg name="surface" className="absolute inset-0 size-full" />
+      {/* Bake only the static SVG surface at 3×; text and lighting remain live.
+          This avoids re-sampling procedural noise whenever the 3D layer changes. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={asset("cases/card/surface.webp")} width={W} height={H} alt="" aria-hidden draggable={false} className="absolute inset-0 size-full" />
       {children}
     </>
   );
@@ -184,9 +185,13 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork }
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const active = useMotionValue(0);
-  const sx = useSpring(scene?.x ?? px, TILT_SPRING);
-  const sy = useSpring(scene?.y ?? py, TILT_SPRING);
-  const sa = useSpring(scene?.strength ?? active, TILT_SPRING);
+  const pointerX = useSpring(px, TILT_SPRING);
+  const pointerY = useSpring(py, TILT_SPRING);
+  const pointerStrength = useSpring(active, TILT_SPRING);
+  // Scene springs are sampled by its clock, so pause/seek cannot leave them running.
+  const sx = scene?.x ?? pointerX;
+  const sy = scene?.y ?? pointerY;
+  const sa = scene?.strength ?? pointerStrength;
   const maxTilt = scene?.maxTilt ?? MAX_TILT;
   const thickness = scene ? SCENE_THICKNESS : THICKNESS;
   const isScene = Boolean(scene);

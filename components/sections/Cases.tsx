@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { asset } from "@/lib/asset";
 import { links } from "@/lib/site";
-import type { Content } from "@/lib/content";
+import type { Content, Lang } from "@/lib/content";
 import { MoodNavigation } from "./cases/MoodNavigation";
 
 function BrandMark({ name }: { name: string }) {
@@ -18,21 +18,25 @@ function BrandMark({ name }: { name: string }) {
   );
 }
 
-export function Cases({ t }: { t: Content["cases"] }) {
+export function Cases({ t, lang }: { t: Content["cases"]; lang: Lang }) {
   return (
     <section aria-labelledby="cases-title" className="flex flex-col items-center gap-12 py-(--portfolio-section-gap)">
       <h2 id="cases-title" className="type-overline text-center text-fg-primary">{t.overline}</h2>
       <div className="flex w-full flex-col items-center gap-(--space-24)">
-        <div className="content flex flex-col items-center gap-(--space-24) text-center">
-          <h3 className="type-body-l max-md:leading-6">
-            <span className="text-fg-primary">{t.titleLead}</span>
-            <BrandMark name={t.brand} />
-            <span className="block text-fg-tertiary">{t.subtitle}</span>
+        <div className="content flex flex-col items-center gap-5 text-center">
+          <h3 className="type-body-l flex flex-col gap-0.5 max-md:gap-px max-md:leading-6">
+            <span className="text-fg-primary">{t.titleLead}<BrandMark name={t.brand} /></span>
+            <span className="flex flex-col gap-0.5 text-fg-tertiary max-md:gap-px">
+              {lang === "ru" ? <>
+                <span>Вернулся к агентской версии и<span className="hidden md:inline"> переработал</span></span>
+                <span><span className="md:hidden">переработал </span>ключевые сценарии</span>
+              </> : t.subtitle}
+            </span>
           </h3>
           <p className="type-overline text-fg-muted">{t.tags}</p>
+          <Button href={links.caseMoud} variant="secondary" size="sm" label={t.cta} />
         </div>
 
-        <Button href={links.caseMoud} variant="secondary" size="sm" label={t.cta} />
         <MoodNavigation t={t} />
       </div>
     </section>

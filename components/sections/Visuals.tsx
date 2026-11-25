@@ -3,13 +3,13 @@ import { Reveal } from "@/components/sections/Reveal";
 import { VisualTile } from "@/components/sections/VisualTile";
 
 const TILES = {
-  face: { height: 786, radius: 72, ru: "Вход по Face ID", en: "Face ID sign-in" },
+  face: { height: 786, radius: 72, maxDensity: 2, ru: "Вход по Face ID", en: "Face ID sign-in" },
   summary: { height: 306, radius: 44, ru: "Сводка расходов и кешбэк", en: "Spending summary and cashback" },
   shop: { height: 440, radius: 44, ru: "Подборка товаров", en: "Product collection" },
   stadium: { height: 440, radius: 44, ru: "Навигация на стадионе", en: "Stadium directions" },
-  balance: { height: 541, radius: 64, ru: "Главный экран мобильного банка", en: "Mobile banking dashboard" },
+  balance: { height: 541, radius: 64, maxDensity: 2, ru: "Главный экран мобильного банка", en: "Mobile banking dashboard" },
   map: { height: 224, radius: 80, ru: "Маршрут до банкомата", en: "Directions to an ATM" },
-  payment: { height: 598.9789, radius: 44, ru: "Погашение с текущего счёта", en: "Repayment from a current account" },
+  payment: { height: 598.9789, radius: 44, maxDensity: 2, ru: "Погашение с текущего счёта", en: "Repayment from a current account" },
   spending: { height: 440, radius: 44, ru: "Категории расходов", en: "Spending by category" },
   currency: { height: 309, radius: 72, ru: "Обмен валюты", en: "Currency exchange" },
 } as const;
@@ -37,7 +37,7 @@ function Columns({ layout, className, lang }: { layout: Tile[][]; className: str
             return (
               <Reveal key={name} column={index}>
                 <VisualTile ratio={[440, tile.height]} radius={tile.radius}
-                  media={{ kind: "image", src: `gallery/${name}.webp`, alt: tile[lang] }} />
+                  media={{ kind: "image", src: `gallery/${name}`, alt: tile[lang], maxDensity: "maxDensity" in tile ? tile.maxDensity : undefined }} />
               </Reveal>
             );
           })}

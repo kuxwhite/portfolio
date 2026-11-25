@@ -1,4 +1,4 @@
-import { asset } from "@/lib/asset";
+import { artworkSources } from "@/lib/artwork";
 import { AuthMotionPreview } from "@/components/motion/AuthMotionPreview";
 import { CaseStrip } from "./CaseStrip";
 import { FlipCard } from "./FlipCard";
@@ -6,19 +6,20 @@ import { MoodFlow } from "./MoodFlow";
 import type { Content } from "@/lib/content";
 
 const artwork = {
-  overview: { file: "case-overview", width: 232, height: 226 },
-  map: { file: "case-map", width: 176, height: 226 },
-  settings: { file: "case-settings", width: 424, height: 542 },
-  mobileOverview: { file: "mobile-overview", width: 191, height: 173 },
-  mobileMap: { file: "mobile-map", width: 151, height: 173 },
+  overview: { file: "case-overview", width: 232, height: 226, sizes: "(min-width: 1392px) 232px, calc((100vw - 168px) * 232 / 1224)" },
+  map: { file: "case-map", width: 176, height: 226, sizes: "(min-width: 1392px) 176px, calc((100vw - 168px) * 176 / 1224)" },
+  settings: { file: "case-settings", width: 424, height: 542, sizes: "(min-width: 1392px) 424px, calc((100vw - 120px) / 3)" },
+  mobileOverview: { file: "mobile-overview", width: 191, height: 173, sizes: "calc((min(100vw, 520px) - 48px) * 191 / 342)" },
+  mobileMap: { file: "mobile-map", width: 151, height: 173, sizes: "calc((min(100vw, 520px) - 48px) * 151 / 342)" },
 };
 
 function PreviewImage({ name, alt }: { name: keyof typeof artwork; alt: string }) {
-  const { file, width, height } = artwork[name];
+  const { file, width, height, sizes } = artwork[name];
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={asset(`cases/screen-1/${file}.webp`)} width={width} height={height} alt={alt}
-      loading="lazy" fetchPriority="low" draggable={false} className="block h-auto w-full" />
+    <img {...artworkSources(`cases/screen-1/${file}`, width)} sizes={sizes}
+      width={width} height={height} alt={alt} loading="lazy" decoding="async" fetchPriority="low"
+      draggable={false} className="block h-auto w-full" />
   );
 }
 

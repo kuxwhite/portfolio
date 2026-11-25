@@ -6,16 +6,18 @@ import { MoodFlow } from "./MoodFlow";
 import type { Content } from "@/lib/content";
 
 const artwork = {
-  overview: { file: "card-overview", width: 232, height: 210 },
-  map: { file: "atm-directions", width: 176, height: 210 },
-  settings: { file: "card-settings", width: 424, height: 483 },
+  overview: { file: "case-overview", width: 232, height: 226 },
+  map: { file: "case-map", width: 176, height: 226 },
+  settings: { file: "case-settings", width: 424, height: 542 },
+  mobileOverview: { file: "mobile-overview", width: 191, height: 173 },
+  mobileMap: { file: "mobile-map", width: 151, height: 173 },
 };
 
 function PreviewImage({ name, alt }: { name: keyof typeof artwork; alt: string }) {
   const { file, width, height } = artwork[name];
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={asset(`cases/${file}.webp`)} width={width} height={height} alt={alt}
+    <img src={asset(`cases/screen-1/${file}.webp`)} width={width} height={height} alt={alt}
       loading="lazy" fetchPriority="low" draggable={false} className="block h-auto w-full" />
   );
 }
@@ -40,8 +42,12 @@ export function MoodNavigation({ t }: { t: Content["cases"] }) {
           </div>
         </CaseStrip>
       </div>
-      <div className="w-full max-w-[520px] px-(--page-padding-x) md:hidden">
+      <div className="case-mobile flex w-full max-w-[520px] flex-col gap-2 px-(--page-padding-x) md:hidden">
         <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
+        <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
+          <PreviewImage name="mobileOverview" alt={t.previews.overview} />
+          <PreviewImage name="mobileMap" alt={t.previews.map} />
+        </div>
       </div>
     </>
   );

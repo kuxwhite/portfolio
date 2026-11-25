@@ -203,7 +203,7 @@ html::-webkit-scrollbar {
   }
 }
 
-/* Desktop preview composition. Mobile uses the single Moud flow. */
+/* Screen #1 navigation: two phone previews flank the card and two smaller tiles. */
 .case-strip {
   width: min(calc(100% - 2 * var(--page-padding-x)), 1304px);
 }
@@ -215,12 +215,11 @@ html::-webkit-scrollbar {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: var(--case-gap);
-  aspect-ratio: 1304 / 485;
 }
 
 .case-auth {
   position: relative;
-  aspect-ratio: 424 / 483;
+  aspect-ratio: 424 / 542;
   overflow: hidden;
   border-radius: calc(80px * var(--case-scale));
   background: #f7f7f7;
@@ -230,7 +229,7 @@ html::-webkit-scrollbar {
   position: absolute;
   inset: 0 auto auto 0;
   width: 424px;
-  height: 483px;
+  height: 542px;
   transform: scale(var(--case-scale));
   transform-origin: top left;
 }
@@ -244,14 +243,28 @@ html::-webkit-scrollbar {
 .case-debit {
   position: relative;
   grid-column: 1 / -1;
-  aspect-ratio: 424 / 255;
+  aspect-ratio: 424 / 300;
+  overflow: hidden;
   border-radius: calc(64px * var(--case-scale));
-  background: white;
-  box-shadow: inset 0 0 0 calc(1px * var(--case-scale)) #efefef;
+  background: #f7f7f7;
 }
 
 .case-settings {
-  aspect-ratio: 424 / 483;
+  aspect-ratio: 424 / 542;
+}
+
+.case-mobile [data-mood-stage] {
+  background: #f7f7f7;
+}
+
+.visual-gallery-tile {
+  border-radius: var(--tile-radius);
+}
+
+@media (max-width: 767px) {
+  .visual-gallery-tile {
+    border-radius: var(--radius-visual);
+  }
 }
 
 .no-scrollbar {

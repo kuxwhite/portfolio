@@ -21,6 +21,29 @@ const CAROUSEL_TRAVEL = 237.49;
 const DURATION = 26;
 const STOPS = [0, 0.08, 0.17, 0.25, 0.34, 0.43, 0.53, 0.68, 0.79, 0.89, 1];
 
+// Bake the existing tilt spring once. Playback and scrubbing sample the same
+// trajectory, independent of frame rate and of the direction of the seek.
+function lightSpring(values: number[]) {
+  const hz = 240;
+  const samples = [values[0]];
+  const target = track(STOPS.map((p) => 14.03 + p * (19.65 - 14.03)), values, "linear");
+  let position = values[0], velocity = 0;
+  for (let frame = 1; frame <= DURATION * hz; frame++) {
+    const wanted = Number(sample(target, frame / hz));
+    velocity += (180 * (wanted - position) - 22 * velocity) / 0.7 / hz;
+    position += velocity / hz;
+    samples.push(position);
+  }
+  return (seconds: number) => {
+    const frame = Math.max(0, Math.min(samples.length - 1, seconds * hz));
+    const i = Math.floor(frame);
+    return samples[i] + ((samples[i + 1] ?? samples[i]) - samples[i]) * (frame - i);
+  };
+}
+const lightTrackX = lightSpring([0.5, 0.12, 0.22, 0.86, 0.9, 0.37, 0.5, 0.5, 0.65, 0.4, 0.5]);
+const lightTrackY = lightSpring([0.5, 0.36, 0.9, 0.78, 0.11, 0.18, 0.5, 0.5, 0.54, 0.43, 0.5]);
+const lightTrackStrength = lightSpring([0, 0.84, 0.93, 0.88, 0.96, 0.7, 0.04, 0.26, 0.3, 0.18, 0]);
+
 function Artwork({ name, className }: { name: string; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -293,17 +316,20 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   const actionOpacity = useTransform(() => 1 - 0.67 * frost.get() * (1 - premium.get()));
   const glassOpacity = useTransform(contentY, (scroll) => smoothFade(-scroll, 155, 330));
   const stickyOpacity = useTransform(contentY, (scroll) => smoothFade(-scroll, 208, 348));
-  const progress = useTransform(time, [14.03, 19.65], [0, 1]);
-  const lightX = useTransform(progress, STOPS, [0.5, 0.12, 0.22, 0.86, 0.9, 0.37, 0.5, 0.5, 0.65, 0.4, 0.5]);
-  const lightY = useTransform(progress, STOPS, [0.5, 0.36, 0.9, 0.78, 0.11, 0.18, 0.5, 0.5, 0.54, 0.43, 0.5]);
-  const strength = useTransform(progress, STOPS, [0, 0.84, 0.93, 0.88, 0.96, 0.7, 0.04, 0.26, 0.3, 0.18, 0]);
+  const lightX = useTransform(time, lightTrackX);
+  const lightY = useTransform(time, lightTrackY);
+  const strength = useTransform(time, lightTrackStrength);
   const manual = useRef(false);
+  const handoff = useRef<{ start: number; offset: number } | null>(null);
   const synchronized = useCallback((seconds: number) => {
     authTime.set(seconds < 25.25 ? Math.min(seconds, 11.5) : 0);
     if (!manual.current) {
       const forward = glide(seconds, 17.29, 18.02);
       const back = glide(seconds, 18.69, 19.43);
-      angle.set(180 * (forward + back));
+      const blend = handoff.current;
+      const offset = blend ? blend.offset * (1 - smoothFade(seconds, blend.start, blend.start + 0.5)) : 0;
+      angle.set(180 * (forward + back) + offset);
+      if (blend && seconds >= blend.start + 0.5) handoff.current = null;
     }
     const next = seconds < 10.54 || seconds >= 25.65 ? 0 : seconds < 13.75 ? 2 : seconds < 20.25 ? 3 : seconds < 21.23 ? 4 : seconds < 23.32 ? 5 : 6;
     if (next !== sceneRef.current) {
@@ -329,6 +355,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   }, [observe]);
 
   function replay() {
+    handoff.current = null;
     manual.current = false;
     angle.stop();
     synchronized(0);
@@ -336,10 +363,12 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   }
 
   function takeOverCard() {
+    handoff.current = null;
     manual.current = true;
     pause();
   }
   function scrub(seconds: number) {
+    handoff.current = null;
     pause();
     manual.current = false;
     angle.stop();
@@ -349,8 +378,14 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
 
   function togglePlayback() {
     if (playing) pause();
-    else if (!lab || time.get() >= DURATION - 0.1) replay();
+    else if (time.get() >= DURATION - 0.1) replay();
     else {
+      if (manual.current) {
+        angle.stop();
+        const seconds = time.get();
+        const scripted = 180 * (glide(seconds, 17.29, 18.02) + glide(seconds, 18.69, 19.43));
+        handoff.current = { start: seconds, offset: angle.get() - scripted };
+      }
       manual.current = false;
       angle.stop();
       synchronized(time.get());

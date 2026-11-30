@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { MoudCover, MoudFlowPreview } from "@/components/moud/MotionPreview";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { ProductTabs } from "@/components/moud/ProductTabs";
+import { ScrollActions } from "@/components/page/ScrollActions";
+import { ContactFooter } from "@/components/sections/ContactFooter";
 import { asset } from "@/lib/asset";
-import { links } from "@/lib/site";
 import { sections } from "./copy";
 import "./moud.css";
 
@@ -29,7 +29,7 @@ function ResponsiveCopy({ mobile, desktop }: { mobile: string; desktop?: string 
 function CaseSection({ section, children }: { section: (typeof sections)[number]; children: ReactNode }) {
   const titleId = `moud-${section.id}`;
   return (
-    <section className={`moud-section moud-section-${section.id}`} aria-labelledby={titleId}>
+    <section id={`moud-section-${section.id}`} className={`moud-section moud-section-${section.id}`} aria-labelledby={titleId}>
       <div className="moud-intro">
         <h2 id={titleId}>
           <ResponsiveCopy mobile={section.title} desktop={section.desktopTitle} />
@@ -66,7 +66,6 @@ function ResponsiveArtwork({ name, alt, mobile, desktop }: {
         width={desktop[0]}
         height={desktop[1]}
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={media(`${name}-mobile.webp`)} width={mobile[0]} height={mobile[1]} alt={alt} loading="lazy" decoding="async" />
     </picture>
   );
@@ -109,14 +108,7 @@ export default function MoudCasePage() {
       </CaseSection>
 
       <CaseSection section={sections[3]}>
-        <figure className="moud-product">
-          <ResponsiveArtwork name="product" alt="Экран кредита с балансом и основными действиями" mobile={[350, 462]} desktop={[648, 605]} />
-          <figcaption className="moud-product-tabs" aria-label="Карта, кредит, счёт. Показан кредит">
-            <span>Карта</span>
-            <span className="moud-product-selected">Кредит</span>
-            <span>Счёт</span>
-          </figcaption>
-        </figure>
+        <ProductTabs />
       </CaseSection>
 
       <CaseSection section={sections[4]}>
@@ -132,21 +124,11 @@ export default function MoudCasePage() {
         </div>
       </CaseSection>
 
-      <footer className="moud-contact">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="moud-contact-doodle" src={media("doodle.svg")} width={213} height={124} alt="" loading="lazy" />
-        <p>
-          <span className="text-fg-muted">Спасибо за внимание!</span><br />
-          Напиши, куда угодно — обсудим<br className="moud-desktop-copy" />{" "}этот проект, твой продукт или идею
-        </p>
-        <div className="moud-contact-links">
-          <Button href={links.caseMoudEmail} size="sm" variant="secondary" content="text-icon" label="Email" icon={
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={media("email.svg")} width={20} height={20} alt="" />
-          } />
-          <Button href={links.caseMoudTelegram} size="sm" content="text-icon" label="Telegram" icon={<Icon name="paperplane" />} />
-        </div>
-      </footer>
+      <ContactFooter lang="ru">
+        <span className="text-fg-muted">Спасибо за внимание!</span><br />
+        Напиши, куда угодно — обсудим<br className="hidden md:block" />{" "}этот проект, твой продукт или идею
+      </ContactFooter>
+      <ScrollActions revealAfter="moud-section-loan" back label="Навигация по кейсу" />
     </main>
   );
 }

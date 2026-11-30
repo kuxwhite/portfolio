@@ -21,7 +21,7 @@ export function Hero({ t, lang }: { t: Content["hero"]; lang: Lang }) {
         </h1>
         <p className="type-overline text-fg-muted">{t.facts}</p>
       </div>
-      <nav aria-label={lang === "ru" ? "Контакты" : "Contact"} className="flex items-center gap-2">
+      <nav id="hero-actions" aria-label={lang === "ru" ? "Контакты" : "Contact"} className="flex items-center gap-2">
         <Button href={links.cv} variant="secondary" size="sm" content="text-icon"
           label={lang === "ru" ? "Резюме" : "Résumé"} icon={<Icon name="file" />} className="pr-2.5!" />
         <Button href={links.telegram} target="_blank" rel="noopener noreferrer" size="sm" content="text-icon"

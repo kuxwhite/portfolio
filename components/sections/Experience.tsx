@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { asset } from "@/lib/asset";
 import type { Content } from "@/lib/content";
@@ -31,8 +31,7 @@ function ProjectPart({ part, i }: { part: Part; i: number }) {
     </>
   );
   const mark = part.chip ? (
-    // Grouped word + chip overhangs a 20px line; the standalone Uzum chip keeps its 26px height.
-    <span className={`${part.lead ? "-my-[3px] " : ""}inline-flex items-center gap-(--space-4) rounded-logo border border-(--portfolio-button-secondary-bg-pressed) p-(--space-2)`}>{inner}</span>
+    <span className="inline-flex items-center gap-(--space-4) rounded-logo border border-(--portfolio-palette-neutral-150) p-(--space-2)">{inner}</span>
   ) : (
     <span className="inline-flex items-center gap-(--space-4)">{inner}</span>
   );
@@ -56,8 +55,9 @@ function ExperienceCard({ item, t }: { item: Item; t: Content["experience"] }) {
     // The whole card toggles (the button stays for keyboard and screen readers); hovering it lights up the button.
     <li
       className="group/exp flex cursor-pointer items-start gap-(--space-16) rounded-[48px] border border-border-subtle p-(--space-24) md:p-(--space-32)"
-      onClick={() => {
-        if (window.getSelection()?.toString()) return; // selecting text isn't a click
+      onClick={(event) => {
+        const selection = window.getSelection();
+        if (selection?.type === "Range" && event.currentTarget.contains(selection.anchorNode)) return;
         setOpen((o) => !o);
       }}
     >
@@ -82,17 +82,14 @@ function ExperienceCard({ item, t }: { item: Item; t: Content["experience"] }) {
           <p className="type-label text-fg-tertiary">{item.description}</p>
         </div>
 
-        <AnimatePresence initial={false}>
-          {open && item.projects.length > 0 && (
-            <motion.div
-              id={panelId}
-              key="projects"
-              initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={{ duration: reduce ? 0.2 : 0.4, ease: EASE }}
-              className="overflow-hidden"
-            >
+        {item.projects.length > 0 && (
+          <div
+            id={panelId}
+            inert={!open}
+            aria-hidden={!open}
+            className={`grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+          >
+            <div className="min-h-0 overflow-hidden">
               <ol className="flex flex-col gap-(--space-8) pt-(--space-20)">
                 {item.projects.map((p, idx) => (
                   <li key={idx} className="flex items-start gap-(--space-8)">
@@ -105,9 +102,9 @@ function ExperienceCard({ item, t }: { item: Item; t: Content["experience"] }) {
                   </li>
                 ))}
               </ol>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
       </div>
 
       <Button

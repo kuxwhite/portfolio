@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cubicBezier, motionValue, type MotionValue } from "motion";
+import { PLAYBACK_PAUSE_MS } from "./playback";
 
 /*
  * A tiny deterministic keyframe timeline for the Figma motion previews.
@@ -115,6 +116,7 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
   const [playing, setPlaying] = useState(false);
   const want = useRef(autoplay); // user intent (pause button)
   const visible = useRef(false);
+  const pauseRemaining = useRef(0);
   const [target, setTarget] = useState<Element | null>(null);
   const syncRef = useRef<() => void>(() => {});
 
@@ -122,17 +124,53 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) want.current = false;
     let raf = 0;
     let last = 0;
-    const tick = (now: number) => {
+    let timer: number | undefined;
+    let pauseStarted = 0;
+
+    function hold() {
+      pauseStarted = performance.now();
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        pauseRemaining.current = 0;
+        time.set(0);
+        last = 0;
+        raf = requestAnimationFrame(tick);
+      }, pauseRemaining.current);
+    }
+
+    function stop() {
+      cancelAnimationFrame(raf);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        timer = undefined;
+        pauseRemaining.current = Math.max(0, pauseRemaining.current - (performance.now() - pauseStarted));
+      }
+      last = 0;
+    }
+
+    function tick(now: number) {
       const dt = last ? (now - last) / 1000 : 0;
       last = now;
-      time.set((time.get() + dt) % duration);
+      const next = time.get() + dt;
+      if (next >= duration) {
+        time.set(duration);
+        pauseRemaining.current = PLAYBACK_PAUSE_MS;
+        hold();
+        return;
+      }
+      time.set(next);
       raf = requestAnimationFrame(tick);
-    };
+    }
     const sync = () => {
       const run = want.current && visible.current && !document.hidden;
-      cancelAnimationFrame(raf);
-      last = 0;
-      if (run) raf = requestAnimationFrame(tick);
+      stop();
+      if (run) {
+        if (pauseRemaining.current > 0) hold();
+        else {
+          if (time.get() >= duration) time.set(0);
+          raf = requestAnimationFrame(tick);
+        }
+      }
       setPlaying(run);
     };
     syncRef.current = sync;
@@ -147,7 +185,7 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       io?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
@@ -161,11 +199,15 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
     want.current = false;
     syncRef.current();
   }, []);
-  const seek = useCallback((t: number) => time.set(Math.max(0, Math.min(duration - 1e-6, t))), [duration, time]);
+  const seek = useCallback((t: number) => {
+    pauseRemaining.current = 0;
+    time.set(Math.max(0, Math.min(duration - 1e-6, t)));
+    syncRef.current();
+  }, [duration, time]);
   const restart = useCallback(() => {
-    time.set(0);
+    seek(0);
     play();
-  }, [play, time]);
+  }, [play, seek]);
 
   return { duration, time, playing, play, pause, restart, seek, observe: setTarget };
 }

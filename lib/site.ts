@@ -1,8 +1,7 @@
 // Ссылки сайта. TODO: подставить реальные адреса.
 export const links = {
-  telegram: "https://t.me/",
+  telegram: "https://t.me/whitekirill",
   cv: "#",
   caseMoud: "/moud/",
-  caseMoudEmail: "mailto:kuxwhite@gmail.com",
-  caseMoudTelegram: "https://t.me/whitekirill",
+  email: "mailto:kuxwhite@gmail.com",
 };

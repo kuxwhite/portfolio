@@ -7,6 +7,19 @@ export const languageNavigation = String.raw`
   const nativeTransition = () => matchMedia("(min-width: 768px)").matches &&
     "PageSwapEvent" in window && "PageRevealEvent" in window;
 
+  window.addEventListener("pageswap", (event) => {
+    const transition = event.viewTransition;
+    const destination = event.activation?.entry?.url;
+    if (!transition || !destination) return;
+    const next = new URL(destination).pathname;
+    const switchingLanguage = (location.pathname === "/" && next === "/en/") ||
+      (location.pathname === "/en/" && next === "/");
+    if (!switchingLanguage) {
+      void transition.ready.catch(() => {});
+      transition.skipTransition();
+    }
+  });
+
   try {
     const pending = JSON.parse(sessionStorage.getItem(key) || "null");
     sessionStorage.removeItem(key);

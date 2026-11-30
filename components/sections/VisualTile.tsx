@@ -1,5 +1,6 @@
 import { asset } from "@/lib/asset";
 import { artworkSources } from "@/lib/artwork";
+import { LoopingVideo } from "@/components/ui/LoopingVideo";
 import type { CSSProperties } from "react";
 
 export type VisualMedia =
@@ -16,16 +17,11 @@ export function VisualTile({ ratio, media, radius }: { ratio: [number, number]; 
           alt={media.alt} loading="lazy" decoding="async" fetchPriority="low" className="absolute inset-0 block size-full object-cover" />
       )}
       {media?.kind === "video" && (
-        <video
-          src={asset(media.src)}
+        <LoopingVideo
+          source={asset(media.src)}
           poster={media.poster ? asset(media.poster) : undefined}
           aria-label={media.label}
           className="absolute inset-0 block size-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
         />
       )}
     </div>

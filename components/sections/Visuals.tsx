@@ -39,7 +39,12 @@ function Columns({ layout, className, lang }: { layout: Tile[][]; className: str
             return (
               <Reveal key={name} column={index}>
                 <VisualTile ratio={[440, tile.height]} radius={tile.radius}
-                  media={{ kind: "image", src: `gallery/shots/${name}`, alt: tile[lang], maxDensity: 2 }} />
+                  media={name === "transfer-success" ? {
+                    kind: "video",
+                    src: "gallery/shots/transfer-success.mp4",
+                    poster: "gallery/shots/transfer-success-start.webp",
+                    label: tile[lang],
+                  } : { kind: "image", src: `gallery/shots/${name}`, alt: tile[lang], maxDensity: 2 }} />
               </Reveal>
             );
           })}

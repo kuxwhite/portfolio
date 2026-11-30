@@ -320,6 +320,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   const lightY = useTransform(time, lightTrackY);
   const strength = useTransform(time, lightTrackStrength);
   const manual = useRef(false);
+  const resumeTimer = useRef<number | undefined>(undefined);
   const handoff = useRef<{ start: number; offset: number } | null>(null);
   const synchronized = useCallback((seconds: number) => {
     authTime.set(seconds < 25.25 ? Math.min(seconds, 11.5) : 0);
@@ -338,6 +339,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
     }
   }, [angle, authTime]);
   useMotionValueEvent(time, "change", synchronized);
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
 
   useEffect(() => {
     const element = stage.current;
@@ -366,6 +368,10 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
     handoff.current = null;
     manual.current = true;
     pause();
+    if (!lab && !reduce) {
+      window.clearTimeout(resumeTimer.current);
+      resumeTimer.current = window.setTimeout(resumePlayback, 4000);
+    }
   }
   function scrub(seconds: number) {
     handoff.current = null;
@@ -379,18 +385,20 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   function togglePlayback() {
     if (playing) pause();
     else if (time.get() >= DURATION - 0.1) replay();
-    else {
-      if (manual.current) {
-        angle.stop();
-        const seconds = time.get();
-        const scripted = 180 * (glide(seconds, 17.29, 18.02) + glide(seconds, 18.69, 19.43));
-        handoff.current = { start: seconds, offset: angle.get() - scripted };
-      }
-      manual.current = false;
+    else resumePlayback();
+  }
+
+  function resumePlayback() {
+    const seconds = time.get();
+    if (manual.current) {
       angle.stop();
-      synchronized(time.get());
-      play();
+      const scripted = 180 * (glide(seconds, 17.29, 18.02) + glide(seconds, 18.69, 19.43));
+      handoff.current = { start: seconds, offset: angle.get() - scripted };
     }
+    manual.current = false;
+    angle.stop();
+    synchronized(seconds);
+    play();
   }
   const playbackLabel = playing ? (english ? "Pause" : "Пауза") : (english ? "Replay" : "Воспроизвести");
 
@@ -437,17 +445,11 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
         </div>
       </div>
       {lab && !reduce && <PlaybackScrubber time={time} onSeek={scrub} />}
-      {!reduce && (
+      {lab && !reduce && (
         <button type="button" onClick={togglePlayback} aria-label={playbackLabel}
-          className={lab
-            ? "mx-auto mt-1 block min-h-11 rounded-full bg-bg-subtle px-5 type-label motion-reduce:hidden focus-visible:outline-2"
-            : "absolute right-3 bottom-3 z-20 grid size-11 place-items-center rounded-full bg-white/95 text-black shadow-sm motion-reduce:hidden focus-visible:outline-2"}
+          className="mx-auto mt-1 block min-h-11 rounded-full bg-bg-subtle px-5 type-label motion-reduce:hidden focus-visible:outline-2"
         >
-          {lab ? playbackLabel : (
-            <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              {playing ? <path d="M6 3.5v9m4-9v9" /> : <path d="m6 3.5 6 4.5-6 4.5z" />}
-            </svg>
-          )}
+          {playbackLabel}
         </button>
       )}
     </div>

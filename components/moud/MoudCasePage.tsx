@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { MoudCover, MoudFlowPreview } from "@/components/moud/MotionPreview";
+import { MoudFlowPreview } from "@/components/moud/MotionPreview";
+import { MoudCover } from "@/components/moud/MoudCover";
 import { ProductTabs } from "@/components/moud/ProductTabs";
 import { ScrollActions } from "@/components/page/ScrollActions";
 import { ScrollThumb } from "@/components/page/ScrollThumb";
@@ -63,7 +64,7 @@ function ResponsiveArtwork({ name, alt, mobile, desktop }: {
         width={desktop[0]}
         height={desktop[1]}
       />
-      <img src={media(`${name}-mobile.webp`)} width={mobile[0]} height={mobile[1]} alt={alt} loading="lazy" decoding="async" />
+      <img src={media(`${name}-mobile.webp?v=4`)} width={mobile[0]} height={mobile[1]} alt={alt} loading="lazy" decoding="async" />
     </picture>
   );
 }

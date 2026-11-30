@@ -11,7 +11,7 @@ export function Hero({ t, lang }: { t: Content["hero"]; lang: Lang }) {
         <HeroDoodle label={t.doodleLabel} />
       </div>
       <div className="content flex flex-col gap-(--space-16) text-center md:gap-(--space-24)">
-        <h1 className="type-body-l max-md:leading-6 text-fg-primary">
+        <h1 className={`type-body-l max-md:leading-6 text-fg-primary ${lang === "en" ? "md:text-balance" : ""}`}>
           {t.pitch.map((line, i) => (
             <span key={i}>
               {i > 0 && <br />}

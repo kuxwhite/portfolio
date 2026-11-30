@@ -111,7 +111,7 @@ export type Timeline = {
  * in hidden tabs, loops forever. Under prefers-reduced-motion it stays on the first frame (it can
  * still be scrubbed by hand, e.g. in the lab).
  */
-export function useTimeline(duration: number, { autoplay = true }: { autoplay?: boolean } = {}): Timeline {
+export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYBACK_PAUSE_MS }: { autoplay?: boolean; pauseMs?: number } = {}): Timeline {
   const [time] = useState(() => motionValue(0));
   const [playing, setPlaying] = useState(false);
   const want = useRef(autoplay); // user intent (pause button)
@@ -154,7 +154,7 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
       const next = time.get() + dt;
       if (next >= duration) {
         time.set(duration);
-        pauseRemaining.current = PLAYBACK_PAUSE_MS;
+        pauseRemaining.current = pauseMs;
         hold();
         return;
       }
@@ -189,7 +189,7 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
       io?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [duration, target, time]);
+  }, [duration, pauseMs, target, time]);
 
   const play = useCallback(() => {
     want.current = true;
@@ -216,18 +216,22 @@ export function useTimeline(duration: number, { autoplay = true }: { autoplay?: 
  * Binds elements to tracks: `ref={bind("chip", props)}`. Every frame of `timeline.time` writes the
  * sampled values straight to the elements' styles (no React re-renders).
  */
-export function useTracks(timeline: Timeline) {
+export function useTracks(timeline: Timeline, range?: readonly [number, number]) {
   const items = useRef(new Map<string, { el: HTMLElement | SVGElement | null; props: Props }>());
   const refs = useRef(new Map<string, (el: HTMLElement | SVGElement | null) => void>());
+  const progress = useCallback((seconds: number) => {
+    const fraction = seconds / timeline.duration;
+    return range ? range[0] + fraction * (range[1] - range[0]) : fraction;
+  }, [range, timeline.duration]);
 
   useEffect(() => {
     const run = (t: number) => {
-      const p = t / timeline.duration;
+      const p = progress(t);
       items.current.forEach(({ el, props }) => el && apply(el, props, p));
     };
     run(timeline.time.get());
     return timeline.time.on("change", run);
-  }, [timeline]);
+  }, [timeline, progress]);
 
   return useCallback(
     (key: string, props: Props) => {
@@ -239,13 +243,13 @@ export function useTracks(timeline: Timeline) {
         ref = (el) => {
           const item = items.current.get(key)!;
           item.el = el;
-          if (el) apply(el, item.props, timeline.time.get() / timeline.duration);
+          if (el) apply(el, item.props, progress(timeline.time.get()));
         };
         refs.current.set(key, ref);
       }
       return ref;
     },
-    [timeline],
+    [timeline, progress],
   );
 }
 

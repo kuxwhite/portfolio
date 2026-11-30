@@ -77,11 +77,12 @@ const qrScreens = [
 
 export function MoudCasePage({ lang }: { lang: Lang }) {
   const ru = lang === "ru";
+  const homeHref = ru ? "/" : "/en/";
   const sections = caseSections[lang];
   return (
     <main className="moud-case language-page">
       <div className="moud-hero">
-        <Header t={content[lang].header} lang={lang} routes={links.caseMoud} />
+        <Header t={content[lang].header} lang={lang} routes={links.caseMoud} homeHref={homeHref} />
         <h1 className="moud-hero-title">
           <span className="moud-brand">
             {ru ? "Банк Moud" : "Moud Bank"}
@@ -134,7 +135,7 @@ export function MoudCasePage({ lang }: { lang: Lang }) {
             Get in touch to discuss this project,<br className="hidden md:block" />{" "}your product, or an idea.</>
         )}
       </ContactFooter>
-      <ScrollActions revealAfter="moud-section-loan" back={{ href: ru ? "/" : "/en/", label: ru ? "Вернуться на главную" : "Back to home" }} label={ru ? "Навигация по кейсу" : "Case navigation"} />
+      <ScrollActions revealAfter="moud-section-loan" back={{ href: homeHref, label: ru ? "Вернуться на главную" : "Back to home" }} label={ru ? "Навигация по кейсу" : "Case navigation"} />
       <ScrollThumb />
     </main>
   );

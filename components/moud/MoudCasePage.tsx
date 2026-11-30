@@ -80,6 +80,7 @@ export function MoudCasePage({ lang }: { lang: Lang }) {
   const homeHref = ru ? "/" : "/en/";
   const sections = caseSections[lang];
   return (
+    <>
     <main className="moud-case language-page">
       <div className="moud-hero">
         <Header t={content[lang].header} lang={lang} routes={links.caseMoud} homeHref={homeHref} />
@@ -135,8 +136,9 @@ export function MoudCasePage({ lang }: { lang: Lang }) {
             Get in touch to discuss this project,<br className="hidden md:block" />{" "}your product, or an idea.</>
         )}
       </ContactFooter>
+    </main>
       <ScrollActions revealAfter="moud-section-loan" back={{ href: homeHref, label: ru ? "Вернуться на главную" : "Back to home" }} label={ru ? "Навигация по кейсу" : "Case navigation"} />
       <ScrollThumb />
-    </main>
+    </>
   );
 }

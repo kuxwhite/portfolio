@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { spring } from "motion";
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
-import { AuthMotionPreview } from "@/components/motion/AuthMotionPreview";
+import { AuthMotionPreview, FACE_ID_START } from "@/components/motion/AuthMotionPreview";
 import { asset } from "@/lib/asset";
 import { E, sample, track, useTimeline } from "@/lib/motion/timeline";
 import { FlipCard, NumberChip } from "./FlipCard";
@@ -280,15 +280,23 @@ function PlaybackScrubber({ time, onSeek }: { time: MotionValue<number>; onSeek:
   );
 }
 
-export function MoodFlow({ label, lab = false, english = false }: { label: string; lab?: boolean; english?: boolean }) {
-  const { time, observe, pause, play, restart, seek, playing } = useTimeline(DURATION, { autoplay: !lab });
+export function MoodFlow({ label, lab = false, english = false, desktop = false }: { label: string; lab?: boolean; english?: boolean; desktop?: boolean }) {
+  const startAt = desktop ? FACE_ID_START : 0;
+  const { time, observe, pause, play, restart, seek, playing } = useTimeline(DURATION, {
+    autoplay: !lab,
+    startAt,
+    pauseMs: desktop ? 1200 : undefined,
+  });
+  const [width, height, phoneX, phoneY] = desktop ? [424, 542, 51, 52] : [WIDTH, HEIGHT, 39, 39];
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const phoneScale = scale * (desktop ? 321 / 272 : 1);
+  const phoneRadius = desktop ? 48 * 272 / 321 : 44;
   const [scene, setScene] = useState(0);
   const sceneRef = useRef(0);
   const reduce = useReducedMotion();
   const angle = useMotionValue(0);
-  const authTime = useMotionValue(0);
+  const authTime = useMotionValue(startAt);
   const auth = { duration: 12, time: authTime, playing, pause, play: restart, restart, seek: (seconds: number) => authTime.set(seconds), observe };
   const showCard = scene >= 3;
   const frozen = scene >= 5;
@@ -304,7 +312,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   const cardPanelX = useTransform(cardEntry, [0, 1], [272, 0]);
   const homePanelX = useTransform(cardEntry, [0, 1], [0, -24]);
   const phoneLift = useTransform(time, (s) => getNumber(screenLift, s));
-  const phoneShellY = useTransform(() => phoneLift.get() * scale);
+  const phoneShellY = useTransform(() => phoneLift.get() * phoneScale);
   const homeX = useTransform(time, (s) => -85 * (glide(s, 11.7, 12.46) - glide(s, 12.62, 13.38)));
   const homeScale = useTransform(time, (s) => getNumber(pickDebit, s));
   const debitScale = useTransform(time, (s) => getNumber(revealDebit, s));
@@ -323,7 +331,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
   const resumeTimer = useRef<number | undefined>(undefined);
   const handoff = useRef<{ start: number; offset: number } | null>(null);
   const synchronized = useCallback((seconds: number) => {
-    authTime.set(seconds < 25.25 ? Math.min(seconds, 11.5) : 0);
+    authTime.set(seconds < 25.25 ? Math.min(seconds, 11.5) : startAt);
     if (!manual.current) {
       const forward = glide(seconds, 17.29, 18.02);
       const back = glide(seconds, 18.69, 19.43);
@@ -337,7 +345,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
       sceneRef.current = next;
       setScene(next);
     }
-  }, [angle, authTime]);
+  }, [angle, authTime, startAt]);
   useMotionValueEvent(time, "change", synchronized);
   useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
 
@@ -345,11 +353,11 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
     const element = stage.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry.contentRect.width > 0) setScale(entry.contentRect.width / WIDTH);
+      if (entry.contentRect.width > 0) setScale(entry.contentRect.width / width);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [width]);
 
   const attachStage = useCallback((element: HTMLDivElement | null) => {
     stage.current = element;
@@ -360,7 +368,7 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
     handoff.current = null;
     manual.current = false;
     angle.stop();
-    synchronized(0);
+    synchronized(startAt);
     restart();
   }
 
@@ -404,13 +412,13 @@ export function MoodFlow({ label, lab = false, english = false }: { label: strin
 
   return (
     <div className="relative w-full">
-      <div ref={attachStage} role="group" aria-label={label} className="relative w-full overflow-hidden bg-[#efefef]" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}`, borderRadius: 80 * scale }} data-mood-stage data-flow-scene={scene}>
+      <div ref={attachStage} role="group" aria-label={label} className="relative w-full overflow-hidden" style={{ aspectRatio: `${width} / ${height}`, borderRadius: 80 * scale, background: desktop ? "#f7f7f7" : "#efefef" }} data-mood-stage data-flow-scene={scene}>
         {/* Keep the border in the final coordinate space so it is always 2 CSS px. */}
-        <motion.div aria-hidden className="pointer-events-none absolute z-10 border-2 border-black/8" style={{ left: 39 * scale - 2, top: 39 * scale - 2, width: 272 * scale + 4, height: 591.36 * scale + 4, borderRadius: 44 * scale + 2, y: reduce ? 0 : phoneShellY }} />
-        <div className="absolute top-0 left-0 origin-top-left" style={{ width: WIDTH, height: HEIGHT, transform: `scale(${scale})` }}>
-          <motion.div className="absolute top-[39px] left-[39px] h-[591.36px] w-[272px] overflow-hidden rounded-[44px] bg-[#f7f7f7] text-[#131313]" style={{ y: reduce ? 0 : phoneLift, fontFamily: "var(--portfolio-font-family-rounded)" }} data-mood-phone>
+        <motion.div aria-hidden className="pointer-events-none absolute z-10 border-2 border-black/8" style={{ left: phoneX * scale - 2, top: phoneY * scale - 2, width: 272 * phoneScale + 4, height: 591.36 * phoneScale + 4, borderRadius: phoneRadius * phoneScale + 2, y: reduce ? 0 : phoneShellY }} />
+        <div className="absolute h-[591.36px] w-[272px] origin-top-left" style={{ left: phoneX * scale, top: phoneY * scale, transform: `scale(${phoneScale})` }}>
+          <motion.div className="absolute inset-0 overflow-hidden bg-[#f7f7f7] text-[#131313]" style={{ borderRadius: phoneRadius, y: reduce ? 0 : phoneLift, fontFamily: "var(--portfolio-font-family-rounded)" }} data-mood-phone>
             <motion.div className="absolute inset-0" style={{ opacity: reduce ? 0 : authOpacity }} aria-hidden={showCard || Boolean(reduce) || scene === 2}>
-              <AuthMotionPreview layout="flow" timeline={auth} />
+              <AuthMotionPreview layout="flow" timeline={auth} faceOnly={desktop} />
             </motion.div>
             <motion.div className="pointer-events-none absolute inset-0 bg-[#f7f7f7]" style={{ opacity: reduce ? 0 : homeOpacity, visibility: reduce ? "hidden" : homeVisibility, x: reduce ? 0 : homePanelX }} aria-hidden={scene !== 2 || Boolean(reduce)}>
               <Dashboard slide={homeX} debitScale={homeScale} />

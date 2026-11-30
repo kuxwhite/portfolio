@@ -111,8 +111,8 @@ export type Timeline = {
  * in hidden tabs, loops forever. Under prefers-reduced-motion it stays on the first frame (it can
  * still be scrubbed by hand, e.g. in the lab).
  */
-export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYBACK_PAUSE_MS }: { autoplay?: boolean; pauseMs?: number } = {}): Timeline {
-  const [time] = useState(() => motionValue(0));
+export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYBACK_PAUSE_MS, startAt = 0 }: { autoplay?: boolean; pauseMs?: number; startAt?: number } = {}): Timeline {
+  const [time] = useState(() => motionValue(startAt));
   const [playing, setPlaying] = useState(false);
   const want = useRef(autoplay); // user intent (pause button)
   const visible = useRef(false);
@@ -132,7 +132,7 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
       timer = window.setTimeout(() => {
         timer = undefined;
         pauseRemaining.current = 0;
-        time.set(0);
+        time.set(startAt);
         last = 0;
         raf = requestAnimationFrame(tick);
       }, pauseRemaining.current);
@@ -167,7 +167,7 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
       if (run) {
         if (pauseRemaining.current > 0) hold();
         else {
-          if (time.get() >= duration) time.set(0);
+          if (time.get() >= duration) time.set(startAt);
           raf = requestAnimationFrame(tick);
         }
       }
@@ -189,7 +189,7 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
       io?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [duration, pauseMs, target, time]);
+  }, [duration, pauseMs, startAt, target, time]);
 
   const play = useCallback(() => {
     want.current = true;
@@ -201,13 +201,13 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
   }, []);
   const seek = useCallback((t: number) => {
     pauseRemaining.current = 0;
-    time.set(Math.max(0, Math.min(duration - 1e-6, t)));
+    time.set(Math.max(startAt, Math.min(duration - 1e-6, t)));
     syncRef.current();
-  }, [duration, time]);
+  }, [duration, startAt, time]);
   const restart = useCallback(() => {
-    seek(0);
+    seek(startAt);
     play();
-  }, [play, seek]);
+  }, [play, seek, startAt]);
 
   return { duration, time, playing, play, pause, restart, seek, observe: setTarget };
 }
@@ -216,22 +216,18 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
  * Binds elements to tracks: `ref={bind("chip", props)}`. Every frame of `timeline.time` writes the
  * sampled values straight to the elements' styles (no React re-renders).
  */
-export function useTracks(timeline: Timeline, range?: readonly [number, number]) {
+export function useTracks(timeline: Timeline) {
   const items = useRef(new Map<string, { el: HTMLElement | SVGElement | null; props: Props }>());
   const refs = useRef(new Map<string, (el: HTMLElement | SVGElement | null) => void>());
-  const progress = useCallback((seconds: number) => {
-    const fraction = seconds / timeline.duration;
-    return range ? range[0] + fraction * (range[1] - range[0]) : fraction;
-  }, [range, timeline.duration]);
 
   useEffect(() => {
     const run = (t: number) => {
-      const p = progress(t);
+      const p = t / timeline.duration;
       items.current.forEach(({ el, props }) => el && apply(el, props, p));
     };
     run(timeline.time.get());
     return timeline.time.on("change", run);
-  }, [timeline, progress]);
+  }, [timeline]);
 
   return useCallback(
     (key: string, props: Props) => {
@@ -243,13 +239,13 @@ export function useTracks(timeline: Timeline, range?: readonly [number, number])
         ref = (el) => {
           const item = items.current.get(key)!;
           item.el = el;
-          if (el) apply(el, item.props, progress(timeline.time.get()));
+          if (el) apply(el, item.props, timeline.time.get() / timeline.duration);
         };
         refs.current.set(key, ref);
       }
       return ref;
     },
-    [timeline, progress],
+    [timeline],
   );
 }
 

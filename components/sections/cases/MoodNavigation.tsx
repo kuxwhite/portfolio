@@ -1,5 +1,4 @@
 import { artworkSources } from "@/lib/artwork";
-import { AuthMotionPreview } from "@/components/motion/AuthMotionPreview";
 import { CaseStrip } from "./CaseStrip";
 import { CasePreviewLink } from "./CasePreviewLink";
 import { FlipCard } from "./FlipCard";
@@ -31,7 +30,7 @@ export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string 
       <div className="hidden w-full justify-center md:flex">
         <CaseStrip label={t.stripLabel} linkLabel={linkLabel} href={href}>
           <div className="case-auth">
-            <AuthMotionPreview label={t.previews.auth} layout="navigation" />
+            <MoodFlow label={t.stripLabel} desktop />
           </div>
           <div className="case-middle">
             <div className="case-debit">

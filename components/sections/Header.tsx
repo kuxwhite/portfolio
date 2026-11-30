@@ -11,7 +11,7 @@ export function Header({ t, lang, routes = { ru: "/", en: "/en/" }, homeHref }: 
   return (
     <header className="absolute inset-x-0 top-(--page-padding-x) z-10 flex items-start justify-between px-(--page-padding-x) xl:px-16">
       {homeHref ? (
-        <a href={homeHref} data-case-back className="type-label text-fg-primary hover:underline">{t.name}</a>
+        <a href={homeHref} data-case-back className="type-label text-fg-primary transition-colors hover:text-fg-secondary">{t.name}</a>
       ) : (
         <p className="type-label text-fg-primary">{t.name}</p>
       )}

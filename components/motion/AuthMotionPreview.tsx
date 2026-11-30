@@ -15,8 +15,7 @@ import { E, track, useTimeline, useTracks, type Ease, type Props, type Timeline,
 const D = 12;
 const L = "linear" as const;
 const IO = "easeInOut" as const;
-// The mascot starts and finishes in the same pose. Play only this part in the desktop tile.
-const FACE_ID_RANGE = [0.6792, 1] as const;
+export const FACE_ID_START = 0.6792 * D;
 
 const C = {
   primary: "#131313",
@@ -208,16 +207,11 @@ const FACE_PARTS = {
 const STROKE = { stroke: "white", strokeWidth: 8.4828, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
 const PART_STYLE: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
 
-export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab" }: { timeline?: Timeline; label?: string; layout?: "lab" | "navigation" | "flow" }) {
-  const inNavigation = layout === "navigation";
+export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab", faceOnly = false }: { timeline?: Timeline; label?: string; layout?: "lab" | "flow"; faceOnly?: boolean }) {
   const inFlow = layout === "flow";
-  const own = useTimeline(inNavigation ? D * (1 - FACE_ID_RANGE[0]) : D, {
-    autoplay: !timeline,
-    pauseMs: inNavigation ? 1200 : undefined,
-  });
+  const own = useTimeline(D, { autoplay: !timeline, startAt: faceOnly ? FACE_ID_START : 0 });
   const tl = timeline ?? own;
-  const bind = useTracks(tl, inNavigation ? FACE_ID_RANGE : undefined);
-  const phoneScale = 321 / 310;
+  const bind = useTracks(tl);
   const glowId = useId();
 
   return (
@@ -225,18 +219,16 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
       ref={inFlow ? undefined : tl.observe}
       role="img"
       aria-label={label}
-      className={inFlow ? "absolute inset-0" : inNavigation ? "case-auth-artboard" : "relative h-[500px] w-[424px] overflow-hidden rounded-visual bg-bg-subtle"}
+      className={inFlow ? "absolute inset-0" : "relative h-[500px] w-[424px] overflow-hidden rounded-visual bg-bg-subtle"}
       style={{ fontFamily: "var(--portfolio-font-family-rounded)", color: C.primary }}
     >
       <div
         className="absolute w-[310px] origin-top-left overflow-hidden"
         style={inFlow
           ? { inset: 0, height: 674, transform: "scale(0.877419)", background: C.surface }
-          : inNavigation
-          ? { left: 51, top: 52, height: 700 / phoneScale, borderRadius: 48 / phoneScale, boxShadow: `0 0 0 ${2 / phoneScale}px rgb(0 0 0 / 0.08)`, transform: `scale(${phoneScale})`, background: C.surface }
           : { left: 57, top: 48, height: 674, borderRadius: 47.812, background: C.surface }}
       >
-        {!inNavigation && <>
+        {!faceOnly && <>
         {/* 01 · Phone */}
         <Screen bind={bind} k="s1" props={T.s1}>
           <div ref={bind("s1-content", T.s1Content)} className={content}>
@@ -325,8 +317,8 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
         </>}
 
         {/* 05 · Face ID */}
-        <Screen bind={bind} k="s5" props={inNavigation ? {} : T.s5}>
-          <div ref={inNavigation ? undefined : bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
+        <Screen bind={bind} k="s5" props={faceOnly ? {} : T.s5}>
+          <div ref={faceOnly ? undefined : bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
             <div className={`flex flex-col gap-[6.169px] text-center ${pad}`}>
               <p className={title}>Sign in with Face ID</p>
               <p className="text-[12.339px] leading-[15.423px]" style={{ color: C.secondary }}>
@@ -334,7 +326,7 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
               </p>
             </div>
           </div>
-          <div ref={inNavigation ? undefined : bind("s5-image", T.s5Image)} className="absolute top-[187.606px] left-0 h-[309px] w-[310px]" style={{ background: C.surface }}>
+          <div ref={faceOnly ? undefined : bind("s5-image", T.s5Image)} className="absolute top-[187.606px] left-0 h-[309px] w-[310px]" style={{ background: C.surface }}>
             {/* Jelly body: Figma render with its glow, noise and inner shadows (299.21 × 268.37 from −33.93, −21.59). */}
             <div
               ref={bind("blob", T.blob)}

@@ -182,13 +182,18 @@ html::-webkit-scrollbar {
       animation: none;
     }
 
+    :root:active-view-transition-type(case-open)::view-transition-group(root),
+    :root:active-view-transition-type(case-close)::view-transition-group(root) {
+      animation: none;
+    }
+
     :root:active-view-transition-type(case-open)::view-transition-new(root) {
-      animation: 700ms cubic-bezier(0.76, 0, 0.24, 1) both vt-case-in;
+      animation: 360ms cubic-bezier(.22, 1, .36, 1) both vt-case-in;
     }
 
     :root:active-view-transition-type(case-close)::view-transition-old(root) {
       z-index: 1;
-      animation: 700ms cubic-bezier(0.76, 0, 0.24, 1) both reverse vt-case-in;
+      animation: 260ms cubic-bezier(.32, .72, 0, 1) both vt-case-out;
     }
   }
 
@@ -201,17 +206,31 @@ html::-webkit-scrollbar {
   }
 
   html[data-case-transition="in"] .language-page {
-    animation: 700ms cubic-bezier(0.76, 0, 0.24, 1) both vt-case-in;
+    animation: 360ms cubic-bezier(.22, 1, .36, 1) both vt-case-in;
   }
 
-  html[data-case-transition="out"] .language-page {
-    animation: 700ms cubic-bezier(0.76, 0, 0.24, 1) both reverse vt-case-in;
+  html[data-case-transition="out"] {
+    overflow-anchor: none;
+    scroll-behavior: auto;
+  }
+
+  html[data-case-transition="out"] :is(.language-page, .scroll-actions, [data-scroll-thumb]) {
+    animation: 260ms cubic-bezier(.32, .72, 0, 1) both vt-case-out;
   }
 }
 
 @keyframes vt-case-in {
   from {
-    transform: translateY(100dvh);
+    transform: translateY(100lvh);
+  }
+}
+
+@keyframes vt-case-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100lvh);
   }
 }
 
@@ -250,15 +269,6 @@ html::-webkit-scrollbar {
   overflow: hidden;
   border-radius: calc(80px * var(--case-scale));
   background: #f7f7f7;
-}
-
-.case-auth-artboard {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 424px;
-  height: 542px;
-  transform: scale(var(--case-scale));
-  transform-origin: top left;
 }
 
 .case-middle {

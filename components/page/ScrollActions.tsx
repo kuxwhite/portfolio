@@ -1,22 +1,13 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { links } from "@/lib/site";
 
-function goBack(event: MouseEvent<HTMLAnchorElement>) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !document.referrer) return;
-  const previous = new URL(document.referrer);
-  if (previous.origin === location.origin && ["/", "/en/"].includes(previous.pathname)) {
-    event.preventDefault();
-    history.back();
-  }
-}
-
-export function ScrollActions({ revealAfter, back = false, label }: {
+export function ScrollActions({ revealAfter, back, label }: {
   revealAfter: string;
-  back?: boolean;
+  back?: { href: string; label: string };
   label: string;
 }) {
   const [visible, setVisible] = useState(false);
@@ -53,7 +44,7 @@ export function ScrollActions({ revealAfter, back = false, label }: {
   return (
     <nav className="scroll-actions" aria-label={label} inert={!visible} data-visible={visible || undefined}>
       {back && (
-        <Button href="/" onClick={goBack} variant="secondary" size="sm" content="icon" aria-label="Вернуться на главную" icon={<Icon name="arrow-left" />} />
+        <Button href={back.href} data-case-back variant="secondary" size="sm" content="icon" aria-label={back.label} icon={<Icon name="arrow-left" />} />
       )}
       <Button href={links.telegram} size="sm" content="text-icon" label="Telegram" className="ml-auto pr-2.5! text-[16px]!" icon={<Icon name="paperplane" />} />
     </nav>

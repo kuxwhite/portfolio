@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { FlipCard } from "@/components/sections/cases/FlipCard";
 import { asset } from "@/lib/asset";
+import type { Lang } from "@/lib/content";
 
 const products = [
-  { id: "card", label: "Карта", alt: "Экран дебетовой карты" },
-  { id: "loan", label: "Кредит", alt: "Экран кредита с графиком платежей" },
-  { id: "account", label: "Счёт", alt: "Экран платёжного счёта" },
+  { id: "card", ru: ["Карта", "Экран дебетовой карты"], en: ["Card", "Debit card screen"] },
+  { id: "loan", ru: ["Кредит", "Экран кредита с графиком платежей"], en: ["Loan", "Loan repayment screen"] },
+  { id: "account", ru: ["Счёт", "Экран платёжного счёта"], en: ["Account", "Current account screen"] },
 ] as const;
 
-function ProductCard() {
+const screenTransition = { duration: 0.22, ease: [0.32, 0.72, 0, 1] } as const;
+const indicatorTransition = { type: "spring", duration: 0.32, bounce: 0.12 } as const;
+
+function ProductCard({ lang }: { lang: Lang }) {
   const slot = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState<number>();
 
   useEffect(() => {
     const element = slot.current;
@@ -22,24 +27,29 @@ function ProductCard() {
     return () => resize.disconnect();
   }, []);
 
+  const face = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={asset("moud-case/product-card-face.webp")} alt="" aria-hidden draggable={false} width={322} height={210} className="absolute inset-0 size-full" />
+  );
+
   return (
     <div className="moud-product-card" ref={slot}>
-      <FlipCard
-        label="Дебетовая карта"
-        flipLabel="Перевернуть карту"
-        previewScale={scale}
-        embedded
-        frontFace={
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={asset("moud-case/product-card-face.webp")} alt="" aria-hidden draggable={false} width={322} height={210} className="absolute inset-0 size-full" />
-        }
-      />
+      {scale ? (
+        <FlipCard
+          label={lang === "ru" ? "Дебетовая карта" : "Debit card"}
+          flipLabel={lang === "ru" ? "Перевернуть карту" : "Flip the card"}
+          previewScale={scale}
+          embedded
+          frontFace={face}
+        />
+      ) : face}
     </div>
   );
 }
 
-export function ProductTabs() {
-  const [selected, setSelected] = useState<(typeof products)[number]["id"]>("loan");
+export function ProductTabs({ lang }: { lang: Lang }) {
+  const [selected, setSelected] = useState<(typeof products)[number]["id"]>("card");
+  const reduce = useReducedMotion();
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
   const id = useId();
 
@@ -60,30 +70,40 @@ export function ProductTabs() {
 
   return (
     <div className="moud-product">
-      {products.map((product) => (
-        <div
-          className="moud-product-stage"
-          key={product.id}
-          role="tabpanel"
-          id={`${id}-${product.id}-panel`}
-          aria-labelledby={`${id}-${product.id}-tab`}
-          hidden={selected !== product.id}
-        >
-          <div className="moud-product-phone">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={asset(`moud-case/product-${product.id}-screen.webp`)}
-              width={402}
-              height={874}
-              alt={product.alt}
-              loading="lazy"
-            />
-            {product.id === "card" && selected === "card" && <ProductCard />}
-          </div>
+      <div className="moud-product-stage">
+        <div className="moud-product-phone">
+          {products.map((product) => {
+            const active = selected === product.id;
+            return (
+              <motion.div
+                className="moud-product-panel"
+                key={product.id}
+                role="tabpanel"
+                id={`${id}-${product.id}-panel`}
+                aria-labelledby={`${id}-${product.id}-tab`}
+                aria-hidden={!active}
+                inert={!active}
+                initial={false}
+                animate={{ opacity: active ? 1 : 0 }}
+                transition={reduce ? { duration: 0 } : screenTransition}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={asset(`moud-case/product-${product.id}-screen.webp`)}
+                  width={402}
+                  height={874}
+                  alt={product[lang][1]}
+                  loading="lazy"
+                />
+                {product.id === "card" && <ProductCard lang={lang} />}
+              </motion.div>
+            );
+          })}
         </div>
-      ))}
-      <div className="moud-product-tabs" role="tablist" aria-label="Экраны продуктов">
-        {products.map(({ id: product, label }, index) => (
+      </div>
+      <LayoutGroup id={id}>
+        <div className="moud-product-tabs" role="tablist" aria-label={lang === "ru" ? "Экраны продуктов" : "Product screens"}>
+          {products.map(({ id: product, [lang]: [label] }, index) => (
           <button
             key={product}
             ref={(el) => { controls.current[index] = el; }}
@@ -96,10 +116,19 @@ export function ProductTabs() {
             onClick={() => setSelected(product)}
             onKeyDown={(event) => navigate(event, index)}
           >
-            {label}
+            {selected === product && (
+              <motion.span
+                className="moud-tab-indicator"
+                aria-hidden
+                layoutId="selected-product"
+                transition={reduce ? { duration: 0 } : indicatorTransition}
+              />
+            )}
+            <span className="relative">{label}</span>
           </button>
-        ))}
-      </div>
+          ))}
+        </div>
+      </LayoutGroup>
     </div>
   );
 }

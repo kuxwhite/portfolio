@@ -8,9 +8,11 @@ const desktop = "(min-width: 768px)";
 type Props = Omit<VideoHTMLAttributes<HTMLVideoElement>, "src" | "loop" | "autoPlay"> & {
   source: string;
   desktopSource?: string;
+  pauseMs?: number;
+  restartFadeMs?: number;
 };
 
-export function LoopingVideo({ source, desktopSource, ...props }: Props) {
+export function LoopingVideo({ source, desktopSource, pauseMs = PLAYBACK_PAUSE_MS, restartFadeMs = 0, ...props }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export function LoopingVideo({ source, desktopSource, ...props }: Props) {
           player.load();
         }
         delete player.dataset.videoStarted;
+        delete player.dataset.videoReturning;
         restartAt = 0;
         return;
       }
@@ -45,23 +48,35 @@ export function LoopingVideo({ source, desktopSource, ...props }: Props) {
       const nextSource = layout.matches && desktopSource ? desktopSource : source;
       if (player.getAttribute("src") !== nextSource) {
         delete player.dataset.videoStarted;
+        delete player.dataset.videoReturning;
         player.src = nextSource;
         restartAt = 0;
       }
       const wait = restartAt - performance.now();
       if (wait > 0) {
-        timer = window.setTimeout(sync, wait);
+        if (restartFadeMs && wait <= restartFadeMs + 2) {
+          player.dataset.videoReturning = "true";
+          timer = window.setTimeout(sync, wait);
+        } else {
+          timer = window.setTimeout(sync, wait - restartFadeMs);
+        }
         return;
       }
-      if (player.ended) player.currentTime = 0;
+      if (player.ended) {
+        if (restartFadeMs) player.dataset.videoReturning = "true";
+        player.currentTime = 0;
+      }
       if (player.paused) void player.play().catch(() => {});
     }
 
     const end = () => {
-      restartAt = performance.now() + PLAYBACK_PAUSE_MS;
+      restartAt = performance.now() + pauseMs;
       sync();
     };
-    const playing = () => { player.dataset.videoStarted = "true"; };
+    const playing = () => {
+      player.dataset.videoStarted = "true";
+      delete player.dataset.videoReturning;
+    };
     const observer = "IntersectionObserver" in window
       ? new IntersectionObserver(([entry]) => {
           visible = entry.intersectionRatio >= 0.25;
@@ -87,7 +102,7 @@ export function LoopingVideo({ source, desktopSource, ...props }: Props) {
       reducedMotion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [source, desktopSource]);
+  }, [source, desktopSource, pauseMs, restartFadeMs]);
 
   return <video {...props} ref={ref} muted playsInline preload="none" />;
 }

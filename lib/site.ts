@@ -2,6 +2,6 @@
 export const links = {
   telegram: "https://t.me/whitekirill",
   cv: "#",
-  caseMoud: "/moud/",
+  caseMoud: { ru: "/moud/", en: "/en/moud/" },
   email: "mailto:kuxwhite@gmail.com",
 };

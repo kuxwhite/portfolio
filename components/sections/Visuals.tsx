@@ -3,28 +3,30 @@ import { Reveal } from "@/components/sections/Reveal";
 import { VisualTile } from "@/components/sections/VisualTile";
 
 const TILES = {
-  face: { height: 786, radius: 72, ru: "Вход по Face ID", en: "Face ID sign-in" },
-  summary: { height: 306, radius: 44, ru: "Сводка расходов и кешбэк", en: "Spending summary and cashback" },
-  shop: { height: 440, radius: 44, ru: "Подборка товаров", en: "Product collection" },
-  stadium: { height: 440, radius: 44, ru: "Навигация на стадионе", en: "Stadium directions" },
-  balance: { height: 541, radius: 72, ru: "Главный экран мобильного банка", en: "Mobile banking dashboard" },
-  map: { height: 224, radius: 80, ru: "Маршрут до банкомата", en: "Directions to an ATM" },
-  payment: { height: 598.9789, radius: 44, ru: "Погашение с текущего счёта", en: "Repayment from a current account" },
-  spending: { height: 440, radius: 44, ru: "Категории расходов", en: "Spending by category" },
-  currency: { height: 309, radius: 72, ru: "Обмен валюты", en: "Currency exchange" },
+  "transfer-success": { height: 786, radius: 72, ru: "Подтверждение перевода с самолётиком", en: "Transfer confirmation with a paper plane" },
+  cashback: { height: 627.75, radius: 72, ru: "Сводка расходов и кешбэк", en: "Spending summary and cashback" },
+  shop: { height: 440, radius: 72, ru: "Подборка товаров", en: "Product collection" },
+  account: { height: 541, radius: 72, ru: "Главный экран мобильного банка", en: "Mobile banking dashboard" },
+  atm: { height: 224, radius: 80, ru: "Маршрут до банкомата", en: "Directions to an ATM" },
+  stadium: { height: 440, radius: 72, ru: "Навигация на стадионе", en: "Stadium directions" },
+  offers: { height: 715.37, radius: 72, ru: "Предложения по вкладу, кредиту и карте", en: "Savings, loan and card offers" },
+  repayment: { height: 598.98, radius: 72, ru: "Погашение с текущего счёта", en: "Repayment from a current account" },
+  spending: { height: 440, radius: 72, ru: "Категории расходов", en: "Spending by category" },
+  "cash-loan": { height: 465, radius: 72, ru: "Предложение кредита наличными", en: "Cash loan offer" },
+  "repayment-input": { height: 389, radius: 72, ru: "Ввод суммы платежа по кредиту", en: "Loan repayment amount" },
 } as const;
 
 type Tile = keyof typeof TILES;
 const DESKTOP: Tile[][] = [
-  ["face", "summary", "shop"],
-  ["stadium", "balance", "map"],
-  ["payment", "spending", "currency"],
+  ["transfer-success", "cashback", "shop"],
+  ["account", "atm", "stadium", "offers"],
+  ["repayment", "spending", "cash-loan", "repayment-input"],
 ];
 
 // Pair tall and short artwork to keep both mobile columns close in height.
 const MOBILE: Tile[][] = [
-  ["stadium", "balance", "summary", "shop", "currency"],
-  ["face", "payment", "spending", "map"],
+  ["transfer-success", "atm", "cashback", "stadium", "shop", "repayment-input"],
+  ["account", "repayment", "spending", "cash-loan", "offers"],
 ];
 
 function Columns({ layout, className, lang }: { layout: Tile[][]; className: string; lang: Lang }) {
@@ -37,7 +39,7 @@ function Columns({ layout, className, lang }: { layout: Tile[][]; className: str
             return (
               <Reveal key={name} column={index}>
                 <VisualTile ratio={[440, tile.height]} radius={tile.radius}
-                  media={{ kind: "image", src: `gallery/${name}`, alt: tile[lang], maxDensity: 2 }} />
+                  media={{ kind: "image", src: `gallery/shots/${name}`, alt: tile[lang], maxDensity: 2 }} />
               </Reveal>
             );
           })}

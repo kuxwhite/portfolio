@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { CasePreviewLink } from "./CasePreviewLink";
 
-export function CaseStrip({ label, linkLabel, children }: { label: string; linkLabel: string; children: ReactNode }) {
+export function CaseStrip({ label, linkLabel, href, children }: { label: string; linkLabel: string; href: string; children: ReactNode }) {
   const navigation = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function CaseStrip({ label, linkLabel, children }: { label: string; linkL
 
   return (
     <div className="case-strip">
-      <CasePreviewLink label={linkLabel}>
+      <CasePreviewLink label={linkLabel} href={href}>
         <div ref={navigation} role="group" aria-label={label} className="case-navigation">
           {children}
         </div>

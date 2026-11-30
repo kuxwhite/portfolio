@@ -24,12 +24,12 @@ function PreviewImage({ name, alt }: { name: keyof typeof artwork; alt: string }
   );
 }
 
-export function MoodNavigation({ t }: { t: Content["cases"] }) {
+export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string }) {
   const linkLabel = `${t.cta} Moud`;
   return (
     <>
       <div className="hidden w-full justify-center md:flex">
-        <CaseStrip label={t.stripLabel} linkLabel={linkLabel}>
+        <CaseStrip label={t.stripLabel} linkLabel={linkLabel} href={href}>
           <div className="case-auth">
             <AuthMotionPreview label={t.previews.auth} layout="navigation" />
           </div>
@@ -46,7 +46,7 @@ export function MoodNavigation({ t }: { t: Content["cases"] }) {
         </CaseStrip>
       </div>
       <div className="case-mobile flex w-full max-w-[520px] flex-col gap-2 px-(--page-padding-x) md:hidden">
-        <CasePreviewLink label={linkLabel} className="flex flex-col gap-2">
+        <CasePreviewLink label={linkLabel} href={href} className="flex flex-col gap-2">
           <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
           <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
             <PreviewImage name="mobileOverview" alt={t.previews.overview} />

@@ -13,7 +13,7 @@ type SectionCopy = {
   highlights: [Highlight, Highlight];
 };
 
-export const sections: SectionCopy[] = [
+const ru: SectionCopy[] = [
   {
     id: "loan",
     title: "Объединил три сценария погашения кредита в один экран.",
@@ -86,3 +86,53 @@ export const sections: SectionCopy[] = [
     ],
   },
 ];
+
+const en: SectionCopy[] = [
+  {
+    id: "loan",
+    title: "I brought three repayment scenarios together on one screen.",
+    body: "Early repayment used to be tucked away in a menu. Now every payment starts in the same amount field.",
+    highlights: [
+      { icon: "bolt", text: "Fill in the next payment or the full balance with one tap" },
+      { icon: "percent", text: "See the interest savings and the new end date before paying" },
+    ],
+  },
+  {
+    id: "transfer",
+    title: "I cut phone number transfers from three steps to one.",
+    body: "The keypad opens right away, and the confirmation button shows the amount.",
+    highlights: [
+      { icon: "plane", text: "The five-part form became one amount field" },
+      { icon: "receipt", text: "See the fee terms before entering an amount" },
+    ],
+  },
+  {
+    id: "home",
+    title: "I centred the home screen on everyday actions with existing products.",
+    body: "I put the offer alongside the cards so it stays out of the way of the customer's main tasks.",
+    highlights: [
+      { icon: "eye", text: "See your balance and cards at a glance" },
+      { icon: "navigation", text: "Find the nearest ATM and get directions from the home screen" },
+    ],
+  },
+  {
+    id: "products",
+    title: "I gave cards, accounts and loans a consistent structure.",
+    body: "The balance and primary action sit at the top, followed by management options and transaction history.",
+    highlights: [
+      { icon: "link", text: "The card and account link both ways so you can see where payments come from" },
+      { icon: "shield", text: "Freeze and close actions sit apart from other settings to prevent accidental taps" },
+    ],
+  },
+  {
+    id: "qr",
+    title: "I added QR payments to the app.",
+    body: "QR payments are the largest tile on the payments screen. Scanning shows the merchant, amount and payment terms right away.",
+    highlights: [
+      { icon: "qr", text: "Complete the payment with one tap after scanning" },
+      { icon: "layers", text: "Three bill cards became one tile with a combined total" },
+    ],
+  },
+];
+
+export const caseSections = { ru, en };

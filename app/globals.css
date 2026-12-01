@@ -176,25 +176,6 @@ html::-webkit-scrollbar {
     :root:active-view-transition-type(language)::view-transition-new(root) {
       animation: 420ms cubic-bezier(0.2, 0, 0, 1) 80ms both vt-language-in;
     }
-
-    :root:active-view-transition-type(case-open)::view-transition-old(root),
-    :root:active-view-transition-type(case-close)::view-transition-new(root) {
-      animation: none;
-    }
-
-    :root:active-view-transition-type(case-open)::view-transition-group(root),
-    :root:active-view-transition-type(case-close)::view-transition-group(root) {
-      animation: none;
-    }
-
-    :root:active-view-transition-type(case-open)::view-transition-new(root) {
-      animation: 360ms cubic-bezier(.22, 1, .36, 1) both vt-case-in;
-    }
-
-    :root:active-view-transition-type(case-close)::view-transition-old(root) {
-      z-index: 1;
-      animation: 260ms cubic-bezier(.32, .72, 0, 1) both vt-case-out;
-    }
   }
 
   html[data-language-transition="out"] .language-page {
@@ -205,32 +186,14 @@ html::-webkit-scrollbar {
     animation: 420ms cubic-bezier(0.2, 0, 0, 1) both vt-language-in;
   }
 
-  html[data-case-transition="in"] .language-page {
-    animation: 360ms cubic-bezier(.22, 1, .36, 1) both vt-case-in;
-  }
-
-  html[data-case-transition="out"] {
-    overflow-anchor: none;
-    scroll-behavior: auto;
-  }
-
-  html[data-case-transition="out"] :is(.language-page, .scroll-actions, [data-scroll-thumb]) {
-    animation: 260ms cubic-bezier(.32, .72, 0, 1) both vt-case-out;
+  .moud-hero {
+    animation: 140ms ease-out case-fade-in;
   }
 }
 
-@keyframes vt-case-in {
+@keyframes case-fade-in {
   from {
-    transform: translateY(100lvh);
-  }
-}
-
-@keyframes vt-case-out {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(100lvh);
+    opacity: 0;
   }
 }
 
@@ -320,12 +283,13 @@ html::-webkit-scrollbar {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .case-visual-link[data-cursor-ready] {
+  .case-visual-link[data-cursor-ready]:hover {
     cursor: none;
   }
 
-  .case-visual-link[data-cursor-ready] .case-visual-cursor {
+  .case-visual-link[data-cursor-ready]:hover + .case-visual-cursor {
     position: fixed;
+    z-index: 3;
     top: 0;
     left: 0;
     display: grid;

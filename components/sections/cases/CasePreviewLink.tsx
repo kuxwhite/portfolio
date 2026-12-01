@@ -22,7 +22,7 @@ export function CasePreviewLink({ label, href, children, className = "" }: {
         const point = lastPointer.current;
         const anchor = link.current;
         if (point && anchor) {
-          anchor.toggleAttribute("data-cursor-ready", anchor.contains(document.elementFromPoint(point.x, point.y)));
+          anchor.toggleAttribute("data-cursor-ready", document.elementFromPoint(point.x, point.y) === anchor);
         }
       });
     };
@@ -57,11 +57,10 @@ export function CasePreviewLink({ label, href, children, className = "" }: {
         onPointerEnter={move}
         onPointerMove={move}
         onPointerLeave={leave}
-      >
-        <span className="case-visual-cursor" ref={cursor} aria-hidden>
-          <Icon name="arrow-up-right" />
-        </span>
-      </a>
+      />
+      <span className="case-visual-cursor" ref={cursor} aria-hidden>
+        <Icon name="arrow-up-right" />
+      </span>
     </div>
   );
 }

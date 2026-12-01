@@ -160,7 +160,7 @@ function Dashboard({ slide, debitScale }: { slide: MotionValue<number>; debitSca
         <DesignArtwork name="bank-profile" width={30} height={30} />
         <DesignArtwork name="bank-toolbar" width={66} height={31} />
       </div>
-      <div className="absolute inset-x-[10.83px] top-[109.61px]">
+      <div className="absolute inset-x-[10.83px] top-[88px]">
         <p className="text-[11.5px] leading-[14.89px] tracking-[0.005em] text-[#707070]">Total balance</p>
         <p className="mt-[10.94px] whitespace-nowrap text-[32.48px] leading-[36.54px] font-medium tracking-[-0.03em]">$31,450<span className="text-[21.65px] leading-[36.54px] tracking-[-0.015em] text-[#707070]">.50</span></p>
         <div className="mt-[21.65px] flex gap-[10.83px] text-[13.53px] leading-[16.24px] font-medium text-[#818181]">
@@ -170,9 +170,9 @@ function Dashboard({ slide, debitScale }: { slide: MotionValue<number>; debitSca
           <span>Accounts</span><span>Deposits</span><span>Loans</span>
         </div>
       </div>
-      <motion.div className="absolute top-[231.39px] left-[10.83px] flex gap-[8.12px]" style={{ x: slide }}>
+      <motion.div className="absolute top-[204px] left-[10.83px] flex gap-[8.12px]" style={{ x: slide }}>
         {accounts.map(({ name, number, amount, artwork }) => (
-          <motion.div key={number} className="flex size-[105.55px] shrink-0 flex-col items-start justify-between rounded-[16.24px] bg-[#efefef] p-[10.83px]" style={name === "Debit" ? { scale: debitScale } : undefined}>
+          <motion.div key={number} className="flex h-[90px] w-[105.55px] shrink-0 flex-col items-start justify-between rounded-[16.24px] bg-[#efefef] p-[10.83px]" style={name === "Debit" ? { scale: debitScale } : undefined}>
             <div className="relative h-[18.945px] w-[28.418px] shrink-0">
               {/* The exports include transparent space for the shadow. Align the visible card face to the inset. */}
               <DesignArtwork name={artwork} width={125} height={87} className="absolute top-[-0.76px] left-[-1.51px] h-[21.98px] w-[31.44px] max-w-none" />
@@ -185,7 +185,7 @@ function Dashboard({ slide, debitScale }: { slide: MotionValue<number>; debitSca
           </motion.div>
         ))}
       </motion.div>
-      <DesignArtwork name="banner" alt="Free card with up to 10% cashback" width={251} height={33} className="absolute top-[364px] left-[10.83px]" />
+      <DesignArtwork name="cashback-banner" alt="Free card with up to 10% cashback" width={251} height={87} className="absolute top-[302px] left-[10.83px]" />
     </>
   );
 }

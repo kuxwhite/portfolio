@@ -11,35 +11,51 @@ export function ScrollActions({ revealAfter, back, label }: {
   label: string;
 }) {
   const [visible, setVisible] = useState(false);
+  const isCase = Boolean(back);
 
   useEffect(() => {
     const intro = document.getElementById(revealAfter);
     const contact = document.getElementById("page-contact");
     if (!intro || !contact) return;
     let frame = 0;
+    let start = 0;
+    let end = 0;
+    let shown: boolean | undefined;
 
     const update = () => {
       frame = 0;
-      const trigger = intro.getBoundingClientRect();
-      const pastIntro = back ? scrollY > 0 && trigger.top < innerHeight : trigger.bottom <= 0;
-      setVisible(pastIntro && contact.getBoundingClientRect().top >= innerHeight);
+      const y = window.scrollY;
+      const next = (isCase ? y > start : y >= start) && y <= end;
+      if (next === shown) return;
+      shown = next;
+      setVisible(next);
+    };
+    const measure = () => {
+      const viewport = window.innerHeight;
+      const y = window.scrollY;
+      const introBounds = intro.getBoundingClientRect();
+      start = isCase ? Math.max(0, introBounds.top + y - viewport) : introBounds.bottom + y;
+      end = contact.getBoundingClientRect().top + y - viewport;
+      if (!frame) update();
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    update();
+    measure();
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    const resize = new ResizeObserver(queue);
+    window.addEventListener("resize", measure);
+    const resize = new ResizeObserver(measure);
     resize.observe(document.body);
+    resize.observe(intro);
+    resize.observe(contact);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
       window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
+      window.removeEventListener("resize", measure);
     };
-  }, [revealAfter, back]);
+  }, [revealAfter, isCase]);
 
   return (
     <nav className="scroll-actions" aria-label={label} inert={!visible} data-visible={visible || undefined}>

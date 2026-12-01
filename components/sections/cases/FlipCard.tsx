@@ -52,10 +52,8 @@ const Edge = () => (
 export function NumberChip({ open, compact, digits = "3688" }: { open?: boolean; compact?: boolean; digits?: string }) {
   return (
     <span
-      className={compact
-        ? "relative flex h-[26px] items-center gap-[5px] rounded-full bg-black/15 px-[8px]"
-        : "relative flex items-center justify-end gap-(--space-4) rounded-full px-[6px] py-(--space-4) backdrop-blur-[3px]"}
-      style={compact ? undefined : {
+      className="relative flex items-center justify-end gap-[4px] rounded-full px-[6px] py-[4px] backdrop-blur-[3px]"
+      style={{
         background: "rgb(255 255 255 / 0.12)",
         boxShadow: "inset 0 0.75px 1px rgb(255 255 255 / 0.14), 0 2px 4px rgb(11 27 43 / 0.14)",
       }}
@@ -63,7 +61,7 @@ export function NumberChip({ open, compact, digits = "3688" }: { open?: boolean;
       <span className="text-[14px] font-medium leading-[20px] tracking-[0.14px] whitespace-nowrap tabular-nums" style={compact ? undefined : { textShadow }}>
         •• {digits}
       </span>
-      <Svg name={open ? "eye-slash" : "eye"} className={compact ? "size-[16px] shrink-0" : "size-[20px]"} />
+      <Svg name={open ? "eye-slash" : "eye"} className="size-[20px] shrink-0" />
     </span>
   );
 }
@@ -174,9 +172,24 @@ type CardMotion = {
   strength: MotionValue<number>;
   angle: MotionValue<number>;
   maxTilt: number;
+  rotateX?: MotionValue<number>;
+  lift?: MotionValue<number>;
 };
 
-export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork }: { label: string; flipLabel: string; previewScale: number; scene?: CardMotion; frontArtwork?: ReactNode }) {
+export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, frontFace, embedded, balance = 2400, cardNumber = "2200 7012 4589 3688", expires = "08/30", cvv = "417" }: {
+  label: string;
+  flipLabel: string;
+  previewScale: number;
+  scene?: CardMotion;
+  frontArtwork?: ReactNode;
+  frontFace?: ReactNode;
+  embedded?: boolean;
+  balance?: number;
+  cardNumber?: string;
+  expires?: string;
+  cvv?: string;
+}) {
+  const [wholeBalance, fractionBalance] = balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(".");
   const reduce = useReducedMotion();
   const area = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
@@ -193,13 +206,14 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork }
   const sy = scene?.y ?? pointerY;
   const sa = scene?.strength ?? pointerStrength;
   const maxTilt = scene?.maxTilt ?? MAX_TILT;
-  const thickness = scene ? SCENE_THICKNESS : THICKNESS;
-  const isScene = Boolean(scene);
+  const isScene = Boolean(scene) || embedded;
+  const thickness = isScene ? SCENE_THICKNESS : THICKNESS;
   const tiltY = useTransform(() => (sx.get() - 0.5) * 2 * maxTilt * sa.get());
   const tiltX = useTransform(() => -(sy.get() - 0.5) * 2 * maxTilt * sa.get());
 
   // Flip: the angle keeps growing by 180°, so the card always turns the same way.
   const localAngle = useMotionValue(0);
+  const localTarget = useRef(0);
   const manualTurn = useRef({ from: 0, to: 180 });
   const angle = scene?.angle ?? localAngle;
   useMotionValueEvent(angle, "change", (value) => {
@@ -224,13 +238,14 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork }
       animate(angle, target, FLIP);
       return;
     }
-    const next = !flipped;
-    setFlipped(next);
+    const target = localTarget.current + 180;
+    localTarget.current = target;
+    setFlipped(target % 360 === 180);
     if (reduce) {
-      angle.set(next ? 180 : 0);
+      angle.set(target);
       return;
     }
-    animate(angle, angle.get() + 180 - (angle.get() % 180), FLIP);
+    animate(angle, target, FLIP);
   };
 
   const onMove = (e: React.PointerEvent) => {
@@ -256,6 +271,7 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork }
         aria-label={`${label}. ${flipLabel}`}
         className="relative shrink-0 cursor-pointer rounded-[24px] outline-none [-webkit-tap-highlight-color:transparent] motion-safe:transition-[scale] motion-safe:duration-100 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg-primary"
         style={{ width: W, height: H, transform: `scale(var(--case-scale, 1)) scale(${previewScale})` }}
+        onPointerEnter={onMove}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         onClick={(e) => {
@@ -272,43 +288,48 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork }
         <motion.div
           className="absolute inset-0"
           data-card-tilt={scene ? "" : undefined}
-          style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1100, transformStyle: "preserve-3d" }}
+          style={{ rotateX: scene?.rotateX ?? tiltX, rotateY: tiltY, transformPerspective: 1100, transformStyle: "preserve-3d" }}
         >
           <motion.div
             className="absolute inset-0"
-            style={reduce ? { transformStyle: "preserve-3d" } : { rotateY: angle, scale: lift, transformStyle: "preserve-3d" }}
+            style={reduce ? { transformStyle: "preserve-3d" } : { rotateY: angle, scale: scene?.lift ?? lift, transformStyle: "preserve-3d" }}
           >
             {!reduce && <EdgeSlices thickness={thickness} inset={scene ? 0.5 : 0} />}
             {/* Front: balance */}
-            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? { opacity: frontOpacity } : scene ? { visibility: frontVisible } : undefined}>
+            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? { opacity: frontOpacity } : { visibility: frontVisible }}>
               <Face thickness={thickness} scene={isScene}>
+                {frontFace}
                 <Sheen x={sx} y={sy} scene={Boolean(scene)} strength={sa} />
-                <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: RADIUS }}>
-                  <Svg name="m" className="absolute right-[-54.15px] bottom-[-0.17px] h-[164px] w-[310.649px]" />
-                </div>
-                {frontArtwork}
-                <Svg name="rim" className="absolute inset-0 size-full" />
-                <div className="absolute top-[16px] left-[16px] flex flex-col gap-(--space-8) font-medium" style={{ textShadow }}>
-                  <p className="text-[14px] leading-[20px] tracking-[0.14px] opacity-70">Debit</p>
-                  <p className="whitespace-nowrap">
-                    <span className="text-[32px] leading-[40px] tracking-[-0.48px]">$15,400</span>
-                    <span className="text-[24px] leading-[28px] tracking-[-0.12px] text-white/70">.50</span>
-                  </p>
-                </div>
-                <BottomRow open={false} compact={isScene} />
+                {!frontFace && (
+                  <>
+                    <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: RADIUS }}>
+                      <Svg name="m" className="absolute right-[-54.15px] bottom-[-0.17px] h-[164px] w-[310.649px]" />
+                    </div>
+                    {frontArtwork}
+                    <Svg name="rim" className="absolute inset-0 size-full" />
+                    <div className="absolute top-[16px] left-[16px] flex flex-col gap-(--space-8) font-medium" style={{ textShadow }}>
+                      <p className="text-[14px] leading-[20px] tracking-[0.14px] opacity-70">Debit</p>
+                      <p className="whitespace-nowrap">
+                        <span className="text-[32px] leading-[40px] tracking-[-0.48px]">${wholeBalance}</span>
+                        <span className="text-[24px] leading-[28px] tracking-[-0.12px] text-white/70">.{fractionBalance}</span>
+                      </p>
+                    </div>
+                    <BottomRow open={false} compact={isScene} />
+                  </>
+                )}
                 <Glare x={sx} y={sy} strength={sa} />
               </Face>
             </motion.div>
 
             {/* Back: card details */}
-            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? { opacity: fade } : scene ? { visibility: backVisible } : undefined}>
+            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? { opacity: fade } : { visibility: backVisible }}>
               <Face thickness={thickness} scene={isScene} back={!reduce}>
                 <Sheen x={sx} y={sy} scene={Boolean(scene)} strength={sa} mirror={!reduce} />
                 <div className="absolute top-[16px] left-[16px] flex w-[282px] flex-col gap-[22px]">
-                  <Detail label="Card number" value="2200 1234 5678 3688" labelWide />
+                  <Detail label="Card number" value={cardNumber} labelWide />
                   <div className="flex items-center gap-(--space-24)">
-                    <Detail label="Expires" value="12/30" />
-                    <Detail label="CVV" value="123" labelWide />
+                    <Detail label="Expires" value={expires} />
+                    <Detail label="CVV" value={cvv} labelWide />
                   </div>
                 </div>
                 <Svg name="rim" className="absolute inset-0 size-full" />

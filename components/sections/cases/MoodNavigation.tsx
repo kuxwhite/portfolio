@@ -1,6 +1,6 @@
 import { artworkSources } from "@/lib/artwork";
-import { AuthMotionPreview } from "@/components/motion/AuthMotionPreview";
 import { CaseStrip } from "./CaseStrip";
+import { CasePreviewLink } from "./CasePreviewLink";
 import { FlipCard } from "./FlipCard";
 import { MoodFlow } from "./MoodFlow";
 import type { Content } from "@/lib/content";
@@ -23,13 +23,14 @@ function PreviewImage({ name, alt }: { name: keyof typeof artwork; alt: string }
   );
 }
 
-export function MoodNavigation({ t }: { t: Content["cases"] }) {
+export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string }) {
+  const linkLabel = `${t.cta} Moud`;
   return (
     <>
       <div className="hidden w-full justify-center md:flex">
-        <CaseStrip label={t.stripLabel}>
+        <CaseStrip label={t.stripLabel} linkLabel={linkLabel} href={href}>
           <div className="case-auth">
-            <AuthMotionPreview label={t.previews.auth} layout="navigation" />
+            <MoodFlow label={t.stripLabel} desktop />
           </div>
           <div className="case-middle">
             <div className="case-debit">
@@ -44,11 +45,13 @@ export function MoodNavigation({ t }: { t: Content["cases"] }) {
         </CaseStrip>
       </div>
       <div className="case-mobile flex w-full max-w-[520px] flex-col gap-2 px-(--page-padding-x) md:hidden">
-        <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
-        <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
-          <PreviewImage name="mobileOverview" alt={t.previews.overview} />
-          <PreviewImage name="mobileMap" alt={t.previews.map} />
-        </div>
+        <CasePreviewLink label={linkLabel} href={href} className="flex flex-col gap-2">
+          <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
+          <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
+            <PreviewImage name="mobileOverview" alt={t.previews.overview} />
+            <PreviewImage name="mobileMap" alt={t.previews.map} />
+          </div>
+        </CasePreviewLink>
       </div>
     </>
   );

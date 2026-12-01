@@ -15,6 +15,9 @@ import { E, track, useTimeline, useTracks, type Ease, type Props, type Timeline,
 const D = 12;
 const L = "linear" as const;
 const IO = "easeInOut" as const;
+export const FACE_ID_START = 0.6792 * D;
+const flowTrack = (seconds: readonly number[], values: readonly number[], ease: Ease = IO) =>
+  track(seconds.map((second) => (FACE_ID_START + second) / D), values, ease);
 
 const C = {
   primary: "#131313",
@@ -139,6 +142,22 @@ const T = {
     scaleX: breathe([0.6792, 0.7792, 0.8792, 0.9458], [1.018, 1, 1.012]),
     scaleY: breathe([0.6792, 0.7792, 0.8792, 0.9458], [1.027, 1, 1.018]),
   },
+  flowBlob: {
+    // The case opens directly on Face ID. Give the jelly a complete squash,
+    // stretch and settle during that beat, with the original pose at both ends.
+    scaleX: flowTrack([0, 0.35, 0.95, 1.55, 2.4], [1, 1.035, 0.975, 1.025, 1]),
+    scaleY: flowTrack([0, 0.35, 0.95, 1.55, 2.4], [1, 0.975, 1.045, 0.985, 1]),
+    rotate: flowTrack([0, 0.7, 1.4, 2.4], [0, -2, 1.5, 0]),
+  },
+  flowFace: {
+    frame: -8,
+    rotate: flowTrack([0, 0.35, 0.72, 1.4], [0, 3, -7, 0]),
+    y: flowTrack([0, 0.35, 0.72, 1.4], [0, 2 * 310 / 321, -10 * 310 / 321, 0]),
+  },
+  flowEye: { scaleY: flowTrack([0, 0.33, 0.41, 0.53, 1.5, 1.65, 1.79], [1, 1, 0.12, 1.1, 1.1, 0.12, 1]) },
+  flowSmile: { scale: flowTrack([0, 0.7, 1.45, 2.4], [1, 0.93, 1.12, 1]) },
+  flowFaceButton: { scale: flowTrack([0, 0.5, 1.2, 1.8, 2.4], [1, 1.025, 1, 1.015, 1]) },
+  flowConsent: { scale: flowTrack([0, 2.95, 3.03, 3.12], [1, 1, 0.97, 1], E) },
   face: {
     // Figma rotates in radians (0.05236 = 3°, -0.122173 = -7°); the offset lives in the face's -8° frame.
     frame: -8,
@@ -206,13 +225,11 @@ const FACE_PARTS = {
 const STROKE = { stroke: "white", strokeWidth: 8.4828, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
 const PART_STYLE: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
 
-export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab" }: { timeline?: Timeline; label?: string; layout?: "lab" | "navigation" | "flow" }) {
-  const own = useTimeline(D, { autoplay: !timeline });
+export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab", faceOnly = false }: { timeline?: Timeline; label?: string; layout?: "lab" | "flow"; faceOnly?: boolean }) {
+  const inFlow = layout === "flow";
+  const own = useTimeline(D, { autoplay: !timeline, startAt: faceOnly ? FACE_ID_START : 0 });
   const tl = timeline ?? own;
   const bind = useTracks(tl);
-  const inNavigation = layout === "navigation";
-  const inFlow = layout === "flow";
-  const phoneScale = 321 / 310;
   const glowId = useId();
 
   return (
@@ -220,17 +237,16 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
       ref={inFlow ? undefined : tl.observe}
       role="img"
       aria-label={label}
-      className={inFlow ? "absolute inset-0" : inNavigation ? "case-auth-artboard" : "relative h-[500px] w-[424px] overflow-hidden rounded-visual bg-bg-subtle"}
+      className={inFlow ? "absolute inset-0" : "relative h-[500px] w-[424px] overflow-hidden rounded-visual bg-bg-subtle"}
       style={{ fontFamily: "var(--portfolio-font-family-rounded)", color: C.primary }}
     >
       <div
         className="absolute w-[310px] origin-top-left overflow-hidden"
         style={inFlow
           ? { inset: 0, height: 674, transform: "scale(0.877419)", background: C.surface }
-          : inNavigation
-          ? { left: 51, top: 52, height: 700 / phoneScale, borderRadius: 48 / phoneScale, boxShadow: `0 0 0 ${2 / phoneScale}px rgb(0 0 0 / 0.08)`, transform: `scale(${phoneScale})`, background: C.surface }
           : { left: 57, top: 48, height: 674, borderRadius: 47.812, background: C.surface }}
       >
+        {!faceOnly && <>
         {/* 01 · Phone */}
         <Screen bind={bind} k="s1" props={T.s1}>
           <div ref={bind("s1-content", T.s1Content)} className={content}>
@@ -316,10 +332,11 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
             background: track([0, d.bg, d.bg + 0.0083, 0.5933, 0.605, 1], ["#AEAEAE", "#AEAEAE", "#131313", "#131313", "#10B24F", "#10B24F"], [E, E, E, E, L]),
           }))}
         />
+        </>}
 
         {/* 05 · Face ID */}
-        <Screen bind={bind} k="s5" props={T.s5}>
-          <div ref={bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
+        <Screen bind={bind} k="s5" props={faceOnly ? {} : T.s5}>
+          <div ref={faceOnly ? undefined : bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
             <div className={`flex flex-col gap-[6.169px] text-center ${pad}`}>
               <p className={title}>Sign in with Face ID</p>
               <p className="text-[12.339px] leading-[15.423px]" style={{ color: C.secondary }}>
@@ -327,10 +344,10 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
               </p>
             </div>
           </div>
-          <div ref={bind("s5-image", T.s5Image)} className="absolute top-[187.606px] left-0 h-[309px] w-[310px]" style={{ background: C.surface }}>
+          <div ref={faceOnly ? undefined : bind("s5-image", T.s5Image)} className="absolute top-[187.606px] left-0 h-[309px] w-[310px]" style={{ background: C.surface }}>
             {/* Jelly body: Figma render with its glow, noise and inner shadows (299.21 × 268.37 from −33.93, −21.59). */}
             <div
-              ref={bind("blob", T.blob)}
+              ref={bind("blob", inFlow ? T.flowBlob : T.blob)}
               className="absolute"
               style={{ left: 39.325 - 33.931, top: 29.499 - 21.593, transformOrigin: `${33.931 + 115.675}px ${21.593 + 100.252}px` }}
             >
@@ -350,11 +367,11 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
                   </feMerge>
                 </filter>
               </defs>
-              <g ref={bind("face", T.face)} style={PART_STYLE} filter={`url(#${glowId})`}>
+              <g ref={bind("face", inFlow ? T.flowFace : T.face)} style={PART_STYLE} filter={`url(#${glowId})`}>
                 {(["eyeL", "eyeR", "nose", "smile"] as const).map((k) => (
                   <g key={k} transform={`matrix(${FACE_PARTS[k].m})`}>
                     <path
-                      ref={k === "nose" ? undefined : bind(`face-${k}`, k === "smile" ? T.smile : T.eye)}
+                      ref={k === "nose" ? undefined : bind(`face-${k}`, k === "smile" ? (inFlow ? T.flowSmile : T.smile) : (inFlow ? T.flowEye : T.eye))}
                       d={FACE_PARTS[k].d}
                       style={PART_STYLE}
                       {...STROKE}
@@ -364,7 +381,7 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
               </g>
             </svg>
             {/* Face ID button: liquid-glass circle (Figma Glass effect approximated with a backdrop blur). */}
-            <div ref={bind("faceButton", T.faceButton)} className="absolute" style={{ left: 88.297 - 30.84, top: 208.885 - 30.84, width: 61.68, height: 61.68 }}>
+            <div ref={bind("faceButton", inFlow ? T.flowFaceButton : T.faceButton)} className="absolute" style={{ left: 88.297 - 30.84, top: 208.885 - 30.84, width: 61.68, height: 61.68 }}>
               <div
                 className="absolute inset-0 rounded-full backdrop-blur-[1.5px]"
                 style={{
@@ -379,7 +396,7 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
           </div>
           {inFlow && (
             <div className="absolute left-[12.339px] top-[551px] flex flex-col gap-[6.169px]">
-              <div ref={bind("face-consent", T.faceConsent)} className={btn} style={{ background: C.green }}>Turn on</div>
+              <div ref={bind("face-consent", T.flowConsent)} className={btn} style={{ background: C.green }}>Turn on</div>
               <div className={`${btn} bg-white`}>Not now</div>
             </div>
           )}

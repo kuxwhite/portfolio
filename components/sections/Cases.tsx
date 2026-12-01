@@ -34,10 +34,10 @@ export function Cases({ t, lang }: { t: Content["cases"]; lang: Lang }) {
             </span>
           </h3>
           <p className="type-overline text-fg-muted">{t.tags}</p>
-          <Button href={links.caseMoud} variant="secondary" size="sm" label={t.cta} />
+          <Button href={links.caseMoud[lang]} data-case-entry variant="secondary" size="sm" label={t.cta} />
         </div>
 
-        <MoodNavigation t={t} />
+        <MoodNavigation t={t} href={links.caseMoud[lang]} />
       </div>
     </section>
   );

@@ -163,28 +163,37 @@ html::-webkit-scrollbar {
   display: none;
 }
 
-/* Use the original snapshot transition on desktop and the same effect on mobile content. */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
-  ::view-transition-old(root) {
-    animation: 280ms cubic-bezier(0.2, 0, 0, 1) both vt-language-out;
-  }
-
-  ::view-transition-new(root) {
-    animation: 420ms cubic-bezier(0.2, 0, 0, 1) 80ms both vt-language-in;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
+  @supports selector(:active-view-transition-type(case-open)) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    :root:active-view-transition-type(language)::view-transition-old(root) {
+      animation: 280ms cubic-bezier(0.2, 0, 0, 1) both vt-language-out;
+    }
+
+    :root:active-view-transition-type(language)::view-transition-new(root) {
+      animation: 420ms cubic-bezier(0.2, 0, 0, 1) 80ms both vt-language-in;
+    }
+  }
+
   html[data-language-transition="out"] .language-page {
     animation: 280ms cubic-bezier(0.2, 0, 0, 1) both vt-language-out;
   }
 
   html[data-language-transition="in"] .language-page {
     animation: 420ms cubic-bezier(0.2, 0, 0, 1) both vt-language-in;
+  }
+
+  .moud-hero {
+    animation: 140ms ease-out case-fade-in;
+  }
+}
+
+@keyframes case-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -225,15 +234,6 @@ html::-webkit-scrollbar {
   background: #f7f7f7;
 }
 
-.case-auth-artboard {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 424px;
-  height: 542px;
-  transform: scale(var(--case-scale));
-  transform-origin: top left;
-}
-
 .case-middle {
   display: grid;
   grid-template-columns: 232fr 176fr;
@@ -255,6 +255,98 @@ html::-webkit-scrollbar {
 
 .case-mobile [data-mood-stage] {
   background: #f7f7f7;
+}
+
+.case-visual-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-visual);
+}
+
+.case-visual-link:focus-visible {
+  outline: 2px solid var(--portfolio-text-primary);
+  outline-offset: 4px;
+}
+
+.case-visual-cursor {
+  display: none;
+}
+
+.case-visual :is(.case-debit, [data-mood-stage]) {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.case-visual :is(.case-debit, [data-mood-stage]) :is([role="button"], button, a) {
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case-visual-link[data-cursor-ready]:hover {
+    cursor: none;
+  }
+
+  .case-visual-link[data-cursor-ready]:hover + .case-visual-cursor {
+    position: fixed;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--portfolio-bg-page);
+    box-shadow: 0 8px 20px rgb(13 89 38 / 12%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+}
+
+.scroll-actions {
+  position: fixed;
+  z-index: 30;
+  inset-inline: var(--page-padding-x);
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+
+.scroll-actions[data-visible] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-actions[data-visible] a {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-actions {
+    transition: transform 240ms cubic-bezier(.2,.75,.25,1), opacity 180ms ease, visibility 0s linear 240ms;
+  }
+
+  .scroll-actions[data-visible] {
+    transition-delay: 0s;
+  }
+}
+
+@media (min-width: 768px) {
+  .scroll-actions {
+    bottom: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .scroll-actions {
+    inset-inline: 64px;
+  }
 }
 
 .visual-gallery-tile {

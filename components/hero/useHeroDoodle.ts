@@ -196,17 +196,25 @@ export function useHeroDoodle(scene: RefObject<HTMLDivElement | null>) {
 
     const onEnter = (e: PointerEvent) => e.pointerType === "mouse" && go("sit");
     const onLeave = (e: PointerEvent) => e.pointerType === "mouse" && go("lie");
-    const onClick = (e: MouseEvent) => (e as PointerEvent).pointerType !== "mouse" && toggle();
+    let pointerDownType: string | undefined;
+    const onDown = (e: PointerEvent) => { pointerDownType = e.pointerType; };
+    const onClick = (e: MouseEvent) => {
+      // WebKit may report the compatibility click after a touch as a mouse event.
+      const pointerType = pointerDownType ?? (e as PointerEvent).pointerType;
+      pointerDownType = undefined;
+      if (touch || pointerType !== "mouse") toggle();
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggle();
       }
     };
-    const onFocus = () => !touch && go("sit");
+    const onFocus = () => !touch && pointerDownType !== "touch" && go("sit");
     const onBlur = () => go("lie");
     root.addEventListener("pointerenter", onEnter);
     root.addEventListener("pointerleave", onLeave);
+    root.addEventListener("pointerdown", onDown);
     root.addEventListener("click", onClick);
     root.addEventListener("keydown", onKey);
     root.addEventListener("focus", onFocus);
@@ -221,6 +229,7 @@ export function useHeroDoodle(scene: RefObject<HTMLDivElement | null>) {
       document.removeEventListener("visibilitychange", wake);
       root.removeEventListener("pointerenter", onEnter);
       root.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("pointerdown", onDown);
       root.removeEventListener("click", onClick);
       root.removeEventListener("keydown", onKey);
       root.removeEventListener("focus", onFocus);

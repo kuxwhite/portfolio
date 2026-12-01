@@ -24,8 +24,10 @@ export function RootDocument({ lang, children }: { lang: Lang; children: React.R
   preload("/fonts/SF-Pro-Display-Regular.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang={lang} suppressHydrationWarning>
-      <body>
+      <head>
         <script dangerouslySetInnerHTML={{ __html: languageNavigation }} />
+      </head>
+      <body>
         {children}
       </body>
     </html>

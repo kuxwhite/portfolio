@@ -1,13 +1,13 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { asset } from "@/lib/asset";
 import { E, track, useTimeline, useTracks, type Ease, type Props, type Timeline, type Track } from "@/lib/motion/timeline";
 
 /*
  * Sign-in flow of the Moud case (Figma "Auth · Motion v5 · phone matched to SMS", 1420:33175;
  * spec auth-motion.md). Loop 12 s: phone number → SMS code → create PIN → confirm PIN → Face ID.
- * Every keyframe is copied from get_motion_context. Layout is the 424 × 500 Figma canvas with the
+ * Layout is the 424 × 500 Figma canvas with the
  * 310 × 674 phone at (57, 48), cropped by the card; app UI metrics are Figma's own.
  * The iOS keyboards and status bar are exported from Figma (system components); the Jelly body is a
  * bitmap, its face stays vector because eyes, smile and the face group animate separately.
@@ -15,6 +15,9 @@ import { E, track, useTimeline, useTracks, type Ease, type Props, type Timeline,
 const D = 12;
 const L = "linear" as const;
 const IO = "easeInOut" as const;
+export const FACE_ID_START = 0.6792 * D;
+const flowTrack = (seconds: readonly number[], values: readonly number[], ease: Ease = IO) =>
+  track(seconds.map((second) => (FACE_ID_START + second) / D), values, ease);
 
 const C = {
   primary: "#131313",
@@ -26,7 +29,7 @@ const C = {
   positive: "#10b24f",
 };
 
-// --- reusable keyframe shapes (values verbatim from Figma) ---
+// --- reusable keyframe shapes ---
 const screenInOut = (t: readonly number[]): Props => ({ opacity: track([0, ...t, 1], [0, 0, 1, 1, 0, 0], [E, E, E, E, L]) });
 const contentInOut = (t: readonly number[]): Props => ({ x: track([0, ...t, 1], [16, 16, 0, 0, -12, -12], [L, E, E, E, L]) });
 /** Rise: opacity over 0.14 s, translateY 7 → 0 over 0.18 s. */
@@ -39,10 +42,16 @@ const pinFill = (t0: number): Props => ({
   y: track([0, t0, t0 + 0.0075, t0 + 0.0208, 1], [0, 0, -3.5, 0, 0], [L, E, E, L]),
   background: track([0, t0, t0 + 0.0083, 1], ["#AEAEAE", "#AEAEAE", "#131313", "#131313"], [E, E, L]),
 });
-const touch = (t: readonly [number, number, number]): Props => ({
-  opacity: track([0, t[0], t[1], t[2], 1], [0, 0, 1, 0, 0], [E, E, E, L]),
-  scale: track([0, t[0], t[2], 1], [0.7, 0.7, 1.35, 1.35], [L, E, L]),
-});
+function buttonPress(start: number): Props {
+  const down = start + 0.06 / D;
+  const release = start + 0.09 / D;
+  const rebound = start + 0.19 / D;
+  const rest = start + 0.25 / D;
+  return {
+    scale: track([0, start, down, release, rebound, rest, 1], [1, 1, 0.975, 0.975, 1.004, 1, 1], [L, E, L, E, IO, L]),
+    background: track([0, start, down, release, rebound, 1], [C.green, C.green, "#6de79c", "#6de79c", C.green, C.green], [L, E, L, IO, L]),
+  };
+}
 /*
  * Loop seam (spec suggestion, approved): at 11.76 s Face ID crossfades back to the phone screen with
  * the screen-change pattern (0.24 s, E). Screen 01's own keyframes are reset to their first values at
@@ -105,7 +114,10 @@ const T = {
   s5Content: { y: track([0, 0.6792, 0.7025, 1], [12, 12, 0, 0], [L, E, L]), x: track([0, SEAM, 1], [0, 0, -12], [L, E]) },
   s5Image: { y: track([0, 0.6792, 0.7025, 1], [16, 16, 0, 0], [L, E, L]) },
 
-  phoneField: resetProps(fieldFocus(0.0483, 0.06)),
+  phoneField: resetProps({
+    ...fieldFocus(0.0483, 0.06),
+    background: track([0, 0.0433, 0.05, 0.055, 0.067, 1], [C.field, C.field, "#e4e4e4", "#e4e4e4", C.field, C.field], [L, E, L, IO, L]),
+  }),
   placeholder: resetProps({ opacity: track([0, 0.065, 0.0717, 1], [1, 1, 0, 0], [E, E, L]) }),
   cursor: {
     opacity: track([0, 0.0542, 0.1567, 0.1625, 1], [0, 1, 1, 0, 0], [E, E, E, L]),
@@ -116,10 +128,8 @@ const T = {
       L,
     )),
   },
-  signIn: {
-    scale: track([0, 0.1625, 0.1717, 0.1833, 1], [1, 1, 0.975, 1, 1], [L, E, E, L]),
-    background: track([0, 0.1625, 0.1725, 0.1833, 1], ["#22DF6B", "#22DF6B", "#6DE79C", "#22DF6B", "#22DF6B"], [E, E, E, L]),
-  },
+  signIn: buttonPress(0.1625),
+  faceConsent: buttonPress(10.28 / D),
   keyboard: resetProps({ y: track([0, 0.05, 0.0767, 1], [237.5, 237.5, 0, 0], [L, E, L]) }),
   smsCell: fieldFocus(0.3033, 0.3167),
   confirmTitle: { opacity: track([0, 0.5933, 0.605, 1], [1, 1, 0, 0], [E, E, L]) },
@@ -132,6 +142,22 @@ const T = {
     scaleX: breathe([0.6792, 0.7792, 0.8792, 0.9458], [1.018, 1, 1.012]),
     scaleY: breathe([0.6792, 0.7792, 0.8792, 0.9458], [1.027, 1, 1.018]),
   },
+  flowBlob: {
+    // The case opens directly on Face ID. Give the jelly a complete squash,
+    // stretch and settle during that beat, with the original pose at both ends.
+    scaleX: flowTrack([0, 0.35, 0.95, 1.55, 2.4], [1, 1.035, 0.975, 1.025, 1]),
+    scaleY: flowTrack([0, 0.35, 0.95, 1.55, 2.4], [1, 0.975, 1.045, 0.985, 1]),
+    rotate: flowTrack([0, 0.7, 1.4, 2.4], [0, -2, 1.5, 0]),
+  },
+  flowFace: {
+    frame: -8,
+    rotate: flowTrack([0, 0.35, 0.72, 1.4], [0, 3, -7, 0]),
+    y: flowTrack([0, 0.35, 0.72, 1.4], [0, 2 * 310 / 321, -10 * 310 / 321, 0]),
+  },
+  flowEye: { scaleY: flowTrack([0, 0.33, 0.41, 0.53, 1.5, 1.65, 1.79], [1, 1, 0.12, 1.1, 1.1, 0.12, 1]) },
+  flowSmile: { scale: flowTrack([0, 0.7, 1.45, 2.4], [1, 0.93, 1.12, 1]) },
+  flowFaceButton: { scale: flowTrack([0, 0.5, 1.2, 1.8, 2.4], [1, 1.025, 1, 1.015, 1]) },
+  flowConsent: { scale: flowTrack([0, 2.95, 3.03, 3.12], [1, 1, 0.97, 1], E) },
   face: {
     // Figma rotates in radians (0.05236 = 3°, -0.122173 = -7°); the offset lives in the face's -8° frame.
     frame: -8,
@@ -150,8 +176,6 @@ const T = {
   faceButton: { scale: breathe([0.6792, 0.7917, 0.8917, 0.9542], [1.025, 1, 1.015]) },
   faceIcon: { scale: breathe([0.6792, 0.8017, 0.9017, 0.9625], [1.015, 1, 1.009]) },
 
-  touchField: touch([0.0433, 0.05, 0.0667]),
-  touchSignIn: touch([0.1625, 0.1692, 0.1858]),
 } satisfies Record<string, Props>;
 
 // --- shared bits of the app UI ---
@@ -163,7 +187,7 @@ const content = "flex flex-col items-start gap-[24.677px] pt-[169.657px]";
 const pad = "w-full px-[12.339px]";
 const img = (src: string, w: number, h: number, style?: CSSProperties) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={asset(`motion/auth/${src}`)} alt="" width={w} height={h} draggable={false} className="block max-w-none" style={{ width: w, height: h, ...style }} />
+  <img src={asset(`motion/auth/${src}`)} loading="lazy" fetchPriority="low" alt="" width={w} height={h} draggable={false} className="block max-w-none" style={{ width: w, height: h, ...style }} />
 );
 
 type Bind = ReturnType<typeof useTracks>;
@@ -201,21 +225,28 @@ const FACE_PARTS = {
 const STROKE = { stroke: "white", strokeWidth: 8.4828, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
 const PART_STYLE: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
 
-export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeline?: Timeline; label?: string }) {
-  const own = useTimeline(D, { autoplay: !timeline });
+export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab", faceOnly = false }: { timeline?: Timeline; label?: string; layout?: "lab" | "flow"; faceOnly?: boolean }) {
+  const inFlow = layout === "flow";
+  const own = useTimeline(D, { autoplay: !timeline, startAt: faceOnly ? FACE_ID_START : 0 });
   const tl = timeline ?? own;
   const bind = useTracks(tl);
+  const glowId = useId();
 
   return (
     <div
-      ref={tl.observe}
+      ref={inFlow ? undefined : tl.observe}
       role="img"
       aria-label={label}
-      className="relative h-[500px] w-[424px] overflow-hidden bg-bg-subtle"
-      // Site radius after the strip scale (the preview is scaled by --case-scale).
-      style={{ borderRadius: "calc(var(--radius-visual) / var(--case-scale, 1))", fontFamily: "var(--portfolio-font-family-rounded)", color: C.primary }}
+      className={inFlow ? "absolute inset-0" : "relative h-[500px] w-[424px] overflow-hidden rounded-visual bg-bg-subtle"}
+      style={{ fontFamily: "var(--portfolio-font-family-rounded)", color: C.primary }}
     >
-      <div className="absolute top-[48px] left-[57px] h-[674px] w-[310px] overflow-hidden rounded-[47.812px]" style={{ background: C.surface }}>
+      <div
+        className="absolute w-[310px] origin-top-left overflow-hidden"
+        style={inFlow
+          ? { inset: 0, height: 674, transform: "scale(0.877419)", background: C.surface }
+          : { left: 57, top: 48, height: 674, borderRadius: 47.812, background: C.surface }}
+      >
+        {!faceOnly && <>
         {/* 01 · Phone */}
         <Screen bind={bind} k="s1" props={T.s1}>
           <div ref={bind("s1-content", T.s1Content)} className={content}>
@@ -301,10 +332,11 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeli
             background: track([0, d.bg, d.bg + 0.0083, 0.5933, 0.605, 1], ["#AEAEAE", "#AEAEAE", "#131313", "#131313", "#10B24F", "#10B24F"], [E, E, E, E, L]),
           }))}
         />
+        </>}
 
         {/* 05 · Face ID */}
-        <Screen bind={bind} k="s5" props={T.s5}>
-          <div ref={bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
+        <Screen bind={bind} k="s5" props={faceOnly ? {} : T.s5}>
+          <div ref={faceOnly ? undefined : bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
             <div className={`flex flex-col gap-[6.169px] text-center ${pad}`}>
               <p className={title}>Sign in with Face ID</p>
               <p className="text-[12.339px] leading-[15.423px]" style={{ color: C.secondary }}>
@@ -312,10 +344,10 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeli
               </p>
             </div>
           </div>
-          <div ref={bind("s5-image", T.s5Image)} className="absolute top-[187.606px] left-0 h-[309px] w-[310px]" style={{ background: C.surface }}>
+          <div ref={faceOnly ? undefined : bind("s5-image", T.s5Image)} className="absolute top-[187.606px] left-0 h-[309px] w-[310px]" style={{ background: C.surface }}>
             {/* Jelly body: Figma render with its glow, noise and inner shadows (299.21 × 268.37 from −33.93, −21.59). */}
             <div
-              ref={bind("blob", T.blob)}
+              ref={bind("blob", inFlow ? T.flowBlob : T.blob)}
               className="absolute"
               style={{ left: 39.325 - 33.931, top: 29.499 - 21.593, transformOrigin: `${33.931 + 115.675}px ${21.593 + 100.252}px` }}
             >
@@ -323,7 +355,7 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeli
             </div>
             <svg viewBox="0 0 310 309" width={310} height={309} className="absolute inset-0 overflow-visible" aria-hidden>
               <defs>
-                <filter id="auth-glow" x="-100%" y="-100%" width="300%" height="300%" colorInterpolationFilters="sRGB">
+                <filter id={glowId} x="-100%" y="-100%" width="300%" height="300%" colorInterpolationFilters="sRGB">
                   <feGaussianBlur in="SourceAlpha" stdDeviation="3.085" result="b1" />
                   <feColorMatrix in="b1" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.8 0" result="g1" />
                   <feGaussianBlur in="SourceAlpha" stdDeviation="6.94" result="b2" />
@@ -335,11 +367,11 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeli
                   </feMerge>
                 </filter>
               </defs>
-              <g ref={bind("face", T.face)} style={PART_STYLE} filter="url(#auth-glow)">
+              <g ref={bind("face", inFlow ? T.flowFace : T.face)} style={PART_STYLE} filter={`url(#${glowId})`}>
                 {(["eyeL", "eyeR", "nose", "smile"] as const).map((k) => (
                   <g key={k} transform={`matrix(${FACE_PARTS[k].m})`}>
                     <path
-                      ref={k === "nose" ? undefined : bind(`face-${k}`, k === "smile" ? T.smile : T.eye)}
+                      ref={k === "nose" ? undefined : bind(`face-${k}`, k === "smile" ? (inFlow ? T.flowSmile : T.smile) : (inFlow ? T.flowEye : T.eye))}
                       d={FACE_PARTS[k].d}
                       style={PART_STYLE}
                       {...STROKE}
@@ -349,7 +381,7 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeli
               </g>
             </svg>
             {/* Face ID button: liquid-glass circle (Figma Glass effect approximated with a backdrop blur). */}
-            <div ref={bind("faceButton", T.faceButton)} className="absolute" style={{ left: 88.297 - 30.84, top: 208.885 - 30.84, width: 61.68, height: 61.68 }}>
+            <div ref={bind("faceButton", inFlow ? T.flowFaceButton : T.faceButton)} className="absolute" style={{ left: 88.297 - 30.84, top: 208.885 - 30.84, width: 61.68, height: 61.68 }}>
               <div
                 className="absolute inset-0 rounded-full backdrop-blur-[1.5px]"
                 style={{
@@ -362,26 +394,18 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow" }: { timeli
               </div>
             </div>
           </div>
+          {inFlow && (
+            <div className="absolute left-[12.339px] top-[551px] flex flex-col gap-[6.169px]">
+              <div ref={bind("face-consent", T.flowConsent)} className={btn} style={{ background: C.green }}>Turn on</div>
+              <div className={`${btn} bg-white`}>Not now</div>
+            </div>
+          )}
         </Screen>
 
-        {/* Status bar · static (header below it is empty in Figma: the logo layer has no content) */}
-        <div className="pointer-events-none absolute top-0 left-0">{img("status-bar.svg", 310.009, 47.812)}</div>
-      </div>
+        {/* The full flow keeps one status bar above its moving app screens. */}
+        {!inFlow && <div className="pointer-events-none absolute top-0 left-0">{img("status-bar.svg", 310.009, 47.812)}</div>}
 
-      {/* Touch indicators (card coordinates) */}
-      {(
-        [
-          ["touchField", 268, 274],
-          ["touchSignIn", 200, 340],
-        ] as const
-      ).map(([k, x, y]) => (
-        <div
-          key={k}
-          ref={bind(k, T[k])}
-          className="pointer-events-none absolute size-[24px] rounded-full"
-          style={{ left: x, top: y, background: "rgb(20 20 20 / 0.12)", boxShadow: "inset 0 0 0 1px rgb(20 20 20 / 0.2)" }}
-        />
-      ))}
+      </div>
     </div>
   );
 }

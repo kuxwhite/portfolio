@@ -1,20 +1,33 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { useDragScroll } from "@/components/ui/useDragScroll";
+import { useEffect, useRef, type ReactNode } from "react";
+import { CasePreviewLink } from "./CasePreviewLink";
 
-/** Horizontal strip of case previews: native scroll + mouse drag + Shift-wheel; snaps on phones. */
-export function CaseStrip({ label, children }: { label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useDragScroll(ref);
+export function CaseStrip({ label, linkLabel, href, children }: { label: string; linkLabel: string; href: string; children: ReactNode }) {
+  const navigation = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const row = navigation.current;
+    const tile = row?.firstElementChild;
+    if (!row || !tile) return;
+
+    // The grid scales the interactive artboards with the static previews.
+    const resize = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) {
+        row.style.setProperty("--case-scale", String(entry.contentRect.width / 424));
+      }
+    });
+    resize.observe(tile);
+    return () => resize.disconnect();
+  }, []);
+
   return (
-    <div
-      ref={ref}
-      role="list"
-      aria-label={label}
-      className="no-scrollbar flex w-full cursor-grab items-center gap-(--space-16) overflow-x-auto overscroll-x-contain px-(--page-padding-x) scroll-px-(--page-padding-x) select-none data-dragging:cursor-grabbing max-md:snap-x max-md:snap-mandatory"
-    >
-      {children}
+    <div className="case-strip">
+      <CasePreviewLink label={linkLabel} href={href}>
+        <div ref={navigation} role="group" aria-label={label} className="case-navigation">
+          {children}
+        </div>
+      </CasePreviewLink>
     </div>
   );
 }

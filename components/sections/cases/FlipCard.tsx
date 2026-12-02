@@ -150,7 +150,7 @@ function Face({ back, thickness, scene, children }: { back?: boolean; thickness:
   return (
     <div
       className="absolute inset-0 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
-      style={{ transform: `${back ? "rotateY(180deg) " : ""}translateZ(${thickness / 2}px)`, ...rounded }}
+      style={{ transform: thickness === 0 && !back ? "none" : `${back ? "rotateY(180deg) " : ""}translateZ(${thickness / 2}px)`, ...rounded }}
     >
       {scene ? (
         <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: RADIUS, boxShadow: "0 7px 17px rgb(17 72 49 / 0.15)" }}>
@@ -217,6 +217,12 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, 
   const localTarget = useRef(0);
   const manualTurn = useRef({ from: 0, to: 180 });
   const angle = scene?.angle ?? localAngle;
+  const [flatFront, setFlatFront] = useState(!isScene);
+  const syncFlatFront = () => {
+    setFlatFront(!isScene && Math.abs(sa.get()) < 0.001 && Math.abs(angle.get() % 360) < 0.001);
+  };
+  useMotionValueEvent(sa, "change", syncFlatFront);
+  useMotionValueEvent(angle, "change", syncFlatFront);
   useMotionValueEvent(angle, "change", (value) => {
     if (scene && !angle.isAnimating()) setFlipped(Math.round(value / 180) % 2 === 1);
   });
@@ -289,16 +295,18 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, 
         <motion.div
           className="absolute inset-0"
           data-card-tilt={scene ? "" : undefined}
-          style={{ rotateX: scene?.rotateX ?? tiltX, rotateY: tiltY, transformPerspective: 1100, transformStyle: "preserve-3d" }}
+          transformTemplate={flatFront ? () => "none" : undefined}
+          style={{ rotateX: scene?.rotateX ?? tiltX, rotateY: tiltY, transformPerspective: 1100, transformStyle: flatFront ? "flat" : "preserve-3d" }}
         >
           <motion.div
             className="absolute inset-0"
-            style={reduce ? { transformStyle: "preserve-3d" } : { rotateY: angle, scale: scene?.lift ?? lift, transformStyle: "preserve-3d" }}
+            transformTemplate={flatFront ? () => "none" : undefined}
+            style={reduce ? { transformStyle: "preserve-3d" } : { rotateY: angle, scale: scene?.lift ?? lift, transformStyle: flatFront ? "flat" : "preserve-3d" }}
           >
-            {!reduce && <EdgeSlices thickness={thickness} inset={scene ? 0.5 : 0} />}
+            {!reduce && !flatFront && <EdgeSlices thickness={thickness} inset={scene ? 0.5 : 0} />}
             {/* Front: balance */}
-            <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={reduce ? { opacity: frontOpacity } : { visibility: frontVisible }}>
-              <Face thickness={thickness} scene={isScene}>
+            <motion.div className="absolute inset-0" style={{ transformStyle: flatFront ? "flat" : "preserve-3d", ...(reduce ? { opacity: frontOpacity } : { visibility: frontVisible }) }}>
+              <Face thickness={flatFront ? 0 : thickness} scene={isScene}>
                 {frontFace}
                 <Sheen x={sx} y={sy} scene={Boolean(scene)} strength={sa} />
                 {!frontFace && (

@@ -92,7 +92,7 @@ function ExperienceCard({ item, t }: { item: Item; t: Content["experience"] }) {
             <div className="min-h-0 overflow-hidden">
               <ol className="flex flex-col gap-(--space-8) pt-(--space-20)">
                 {item.projects.map((p, idx) => (
-                  <li key={idx} className="flex items-start gap-(--space-8)">
+                  <li key={idx} className="flex items-baseline gap-(--space-8)">
                     <span className="type-mono-m w-[10px] shrink-0 text-fg-subtle md:w-[11px]">{idx + 1}</span>
                     <p className="type-label flex flex-1 flex-wrap items-center gap-(--space-4) text-fg-secondary">
                       {p.map((part, j) => (

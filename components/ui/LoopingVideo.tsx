@@ -8,11 +8,12 @@ const desktop = "(min-width: 768px)";
 type Props = Omit<VideoHTMLAttributes<HTMLVideoElement>, "src" | "loop" | "autoPlay"> & {
   source: string;
   desktopSource?: string;
+  fallbackSource?: string;
   pauseMs?: number;
   restartFadeMs?: number;
 };
 
-export function LoopingVideo({ source, desktopSource, pauseMs = PLAYBACK_PAUSE_MS, restartFadeMs = 0, ...props }: Props) {
+export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = PLAYBACK_PAUSE_MS, restartFadeMs = 0, ...props }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -45,7 +46,9 @@ export function LoopingVideo({ source, desktopSource, pauseMs = PLAYBACK_PAUSE_M
         return;
       }
 
-      const nextSource = layout.matches && desktopSource ? desktopSource : source;
+      const preferred = layout.matches && desktopSource ? desktopSource : source;
+      const nextSource = fallbackSource && !player.canPlayType('video/mp4; codecs="avc1.640028"')
+        && player.canPlayType('video/webm; codecs="vp9"') ? fallbackSource : preferred;
       if (player.getAttribute("src") !== nextSource) {
         delete player.dataset.videoStarted;
         delete player.dataset.videoReturning;
@@ -102,7 +105,7 @@ export function LoopingVideo({ source, desktopSource, pauseMs = PLAYBACK_PAUSE_M
       reducedMotion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [source, desktopSource, pauseMs, restartFadeMs]);
+  }, [source, desktopSource, fallbackSource, pauseMs, restartFadeMs]);
 
   return <video {...props} ref={ref} muted playsInline preload="none" />;
 }

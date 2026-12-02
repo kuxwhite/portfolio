@@ -117,12 +117,13 @@ function ScreenHeader({ premium, sticky, glass, frost, scroll, actionOpacity }: 
 }
 
 function PremiumCard() {
+  const english = useContext(FlowLanguage);
   return (
     <div aria-hidden className="pointer-events-none absolute top-[130px] left-[264.555px] text-white">
       <DesignArtwork name="premium" width={248} height={172} className="absolute top-[-6px] left-[-15px] max-w-none" />
       <div className="relative h-[210px] w-[322px] origin-top-left" style={{ transform: `scale(${CARD_SCALE})` }}>
         <div className="absolute bottom-[16px] left-[16px]">
-          <NumberChip compact digits="3812" />
+          {english && <NumberChip compact digits="3812" />}
         </div>
       </div>
     </div>
@@ -130,7 +131,7 @@ function PremiumCard() {
 }
 
 const actions = [
-  { label: "Transfer", icon: "transfer", fill: "bg-[#11d660]" },
+  { label: "Transfer", icon: "transfer", fill: "bg-[#22df6b]" },
   { label: "Top up", icon: "top-up", fill: "bg-white" },
   { label: "Pay", icon: "pay", fill: "bg-white" },
 ];
@@ -214,7 +215,7 @@ const settings = [
 
 function CardSettings({ frozen, frost, press }: { frozen: boolean; frost: MotionValue<number>; press: MotionValue<number> }) {
   const copy = useCopy();
-  const switchColor = useTransform(frost, [0, 1], ["#e3e3e3", "#11ca5f"]);
+  const switchColor = useTransform(frost, [0, 1], ["#e3e3e3", "#22df6b"]);
   const thumbX = useTransform(frost, [0, 1], [0, 14]);
   return (
     <div

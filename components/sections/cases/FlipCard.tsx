@@ -327,9 +327,9 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, 
               <Face thickness={thickness} scene={isScene} back={!reduce}>
                 <Sheen x={sx} y={sy} scene={Boolean(scene)} strength={sa} mirror={!reduce} />
                 <div className="absolute top-[16px] left-[16px] flex w-[282px] flex-col gap-[22px]">
-                  <Detail label="Card number" value={cardNumber} labelWide />
+                  <Detail label={language === "ru" ? "Номер карты" : "Card number"} value={cardNumber} labelWide />
                   <div className="flex items-center gap-(--space-24)">
-                    <Detail label="Expires" value={expires} />
+                    <Detail label={language === "ru" ? "Действует до" : "Expires"} value={expires} />
                     <Detail label="CVV" value={cvv} labelWide />
                   </div>
                 </div>

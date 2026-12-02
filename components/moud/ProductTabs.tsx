@@ -29,7 +29,7 @@ function ProductCard({ lang }: { lang: Lang }) {
 
   const face = (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={asset("moud-case/product-card-face.webp")} alt="" aria-hidden draggable={false} width={322} height={210} className="absolute inset-0 size-full" />
+    <img src={asset(`moud-case/${lang}/product-card-face.webp`)} alt="" aria-hidden draggable={false} width={322} height={210} className="absolute inset-0 size-full" />
   );
 
   return (
@@ -40,6 +40,8 @@ function ProductCard({ lang }: { lang: Lang }) {
           flipLabel={lang === "ru" ? "Перевернуть карту" : "Flip the card"}
           previewScale={scale}
           embedded
+          language={lang}
+          balance={132400}
           frontFace={face}
         />
       ) : face}
@@ -89,7 +91,7 @@ export function ProductTabs({ lang }: { lang: Lang }) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={asset(product.id === "account" ? "moud-case/product-account-en.webp" : `moud-case/product-${product.id}-screen.webp`)}
+                  src={asset(`moud-case/${lang}/product-${product.id}-screen.webp`)}
                   width={402}
                   height={874}
                   alt={product[lang][1]}

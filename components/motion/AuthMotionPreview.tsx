@@ -225,7 +225,7 @@ const FACE_PARTS = {
 const STROKE = { stroke: "white", strokeWidth: 8.4828, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" } as const;
 const PART_STYLE: CSSProperties = { transformBox: "fill-box", transformOrigin: "center" };
 
-export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab", faceOnly = false }: { timeline?: Timeline; label?: string; layout?: "lab" | "flow"; faceOnly?: boolean }) {
+export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "lab", faceOnly = false, english = true }: { timeline?: Timeline; label?: string; layout?: "lab" | "flow"; faceOnly?: boolean; english?: boolean }) {
   const inFlow = layout === "flow";
   const own = useTimeline(D, { autoplay: !timeline, startAt: faceOnly ? FACE_ID_START : 0 });
   const tl = timeline ?? own;
@@ -238,7 +238,7 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
       role="img"
       aria-label={label}
       className={inFlow ? "absolute inset-0" : "relative h-[500px] w-[424px] overflow-hidden rounded-visual bg-bg-subtle"}
-      style={{ fontFamily: "var(--portfolio-font-family-rounded)", color: C.primary }}
+      style={{ fontFamily: "var(--portfolio-font-family-rounded, \"SF Pro Rounded\", sans-serif)", color: C.primary }}
     >
       <div
         className="absolute w-[310px] origin-top-left overflow-hidden"
@@ -338,9 +338,9 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
         <Screen bind={bind} k="s5" props={faceOnly ? {} : T.s5}>
           <div ref={faceOnly ? undefined : bind("s5-content", T.s5Content)} className="absolute top-[94px] w-full py-[24.677px]">
             <div className={`flex flex-col gap-[6.169px] text-center ${pad}`}>
-              <p className={title}>Sign in with Face ID</p>
+              <p className={title}>{english ? "Sign in with Face ID" : "Войти с Face ID"}</p>
               <p className="text-[12.339px] leading-[15.423px]" style={{ color: C.secondary }}>
-                No more typing your passcode
+                {english ? "No more typing your passcode" : "Больше не нужно вводить код-пароль"}
               </p>
             </div>
           </div>
@@ -396,8 +396,8 @@ export function AuthMotionPreview({ timeline, label = "Sign-in flow", layout = "
           </div>
           {inFlow && (
             <div className="absolute left-[12.339px] top-[551px] flex flex-col gap-[6.169px]">
-              <div ref={bind("face-consent", T.flowConsent)} className={btn} style={{ background: C.green }}>Turn on</div>
-              <div className={`${btn} bg-white`}>Not now</div>
+              <div ref={bind("face-consent", T.flowConsent)} className={btn} style={{ background: C.green }}>{english ? "Turn on" : "Включить"}</div>
+              <div className={`${btn} bg-white`}>{english ? "Not now" : "Не сейчас"}</div>
             </div>
           )}
         </Screen>

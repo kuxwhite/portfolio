@@ -35,7 +35,7 @@ const FLIP = { type: "spring", stiffness: 95, damping: 16, mass: 1 } as const; /
 
 const ink = "var(--portfolio-palette-white)";
 const textShadow = "0 2px 16px rgb(0 0 0 / 0.16)";
-const rounded: CSSProperties = { fontFamily: "var(--portfolio-font-family-rounded)", color: ink };
+const rounded: CSSProperties = { fontFamily: "var(--portfolio-font-family-rounded, \"SF Pro Rounded\", sans-serif)", color: ink };
 
 const Svg = ({ name, className, style }: { name: string; className?: string; style?: CSSProperties }) => (
   // eslint-disable-next-line @next/next/no-img-element
@@ -176,7 +176,7 @@ type CardMotion = {
   lift?: MotionValue<number>;
 };
 
-export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, frontFace, embedded, balance = 2400, cardNumber = "2200 7012 4589 3688", expires = "08/30", cvv = "417" }: {
+export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, frontFace, embedded, balance = 132400, language = "en", cardNumber = "2200 7012 4589 3688", expires = "08/30", cvv = "417" }: {
   label: string;
   flipLabel: string;
   previewScale: number;
@@ -185,11 +185,12 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, 
   frontFace?: ReactNode;
   embedded?: boolean;
   balance?: number;
+  language?: "ru" | "en";
   cardNumber?: string;
   expires?: string;
   cvv?: string;
 }) {
-  const [wholeBalance, fractionBalance] = balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split(".");
+  const [wholeBalance, fractionBalance] = [balance.toLocaleString("ru-RU"), ""];
   const reduce = useReducedMotion();
   const area = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
@@ -308,10 +309,10 @@ export function FlipCard({ label, flipLabel, previewScale, scene, frontArtwork, 
                     {frontArtwork}
                     <Svg name="rim" className="absolute inset-0 size-full" />
                     <div className="absolute top-[16px] left-[16px] flex flex-col gap-(--space-8) font-medium" style={{ textShadow }}>
-                      <p className="text-[14px] leading-[20px] tracking-[0.14px] opacity-70">Debit</p>
+                      <p className="text-[14px] leading-[20px] tracking-[0.14px] opacity-70">{language === "ru" ? "Дебетовая" : "Debit"}</p>
                       <p className="whitespace-nowrap">
-                        <span className="text-[32px] leading-[40px] tracking-[-0.48px]">${wholeBalance}</span>
-                        <span className="text-[24px] leading-[28px] tracking-[-0.12px] text-white/70">.{fractionBalance}</span>
+                        <span className="text-[32px] leading-[40px] tracking-[-0.48px]">{wholeBalance}</span>
+                        <span className="text-[24px] leading-[28px] tracking-[-0.12px] text-white/70"> ₽{fractionBalance}</span>
                       </p>
                     </div>
                     <BottomRow open={false} compact={isScene} />

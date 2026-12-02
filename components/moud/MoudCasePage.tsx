@@ -50,7 +50,8 @@ function CaseSection({ section, children }: { section: (typeof caseSections.ru)[
   );
 }
 
-function ResponsiveArtwork({ name, alt, mobile, desktop }: {
+function ResponsiveArtwork({ name, alt, mobile, desktop, lang }: {
+  lang: Lang;
   name: string;
   alt: string;
   mobile: [number, number];
@@ -60,11 +61,11 @@ function ResponsiveArtwork({ name, alt, mobile, desktop }: {
     <picture className={`moud-art moud-art-${name}`}>
       <source
         media="(min-width: 768px)"
-        srcSet={media(`${name}-desktop.webp`)}
+        srcSet={media(`${lang}/${name}-desktop.webp`)}
         width={desktop[0]}
         height={desktop[1]}
       />
-      <img src={media(`${name}-mobile.webp?v=4`)} width={mobile[0]} height={mobile[1]} alt={alt} loading="lazy" decoding="async" />
+      <img src={media(`${lang}/${name}-mobile.webp`)} width={mobile[0]} height={mobile[1]} alt={alt} loading="lazy" decoding="async" />
     </picture>
   );
 }
@@ -94,20 +95,20 @@ export function MoudCasePage({ lang }: { lang: Lang }) {
           </span>
           <span>{ru ? <>Редизайн ключевых сценариев<br />мобильного приложения</> : <>Redesigning key flows<br />for a mobile banking app</>}</span>
         </h1>
-        <MoudCover label={ru ? "Экраны мобильного банка Moud" : "Moud mobile banking screens"} />
+        <MoudCover lang={lang} label={ru ? "Экраны мобильного банка Moud" : "Moud mobile banking screens"} />
         <p className="type-overline text-fg-muted">{ru ? "Финтех · B2C · Мобилка" : "Fintech · B2C · Mobile"}</p>
       </div>
 
       <CaseSection section={sections[0]}>
-        <MoudFlowPreview flow="loan" label={ru ? "Погашение кредита" : "Loan repayment"} />
+        <MoudFlowPreview lang={lang} flow="loan" label={ru ? "Погашение кредита" : "Loan repayment"} />
       </CaseSection>
 
       <CaseSection section={sections[1]}>
-        <MoudFlowPreview flow="transfer" label={ru ? "Перевод по номеру телефона" : "Phone number transfer"} />
+        <MoudFlowPreview lang={lang} flow="transfer" label={ru ? "Перевод по номеру телефона" : "Phone number transfer"} />
       </CaseSection>
 
       <CaseSection section={sections[2]}>
-        <ResponsiveArtwork name="home" alt={ru ? "Главная банка, банковские продукты и ближайший банкомат" : "Banking dashboard, products and the nearest ATM"} mobile={[350, 669]} desktop={[870, 599]} />
+        <ResponsiveArtwork lang={lang} name="home" alt={ru ? "Главная банка, банковские продукты и ближайший банкомат" : "Banking dashboard, products and the nearest ATM"} mobile={[350, 669]} desktop={[870, 599]} />
       </CaseSection>
 
       <CaseSection section={sections[3]}>
@@ -120,7 +121,7 @@ export function MoudCasePage({ lang }: { lang: Lang }) {
             {qrScreens.map((screen) => (
               <li key={screen.file}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={media(`${screen.file}.webp`)} width={402} height={874} alt={screen[lang]} loading="lazy" decoding="async" />
+                <img src={media(`${lang}/${screen.file}.webp`)} width={402} height={874} alt={screen[lang]} loading="lazy" decoding="async" />
               </li>
             ))}
           </ul>

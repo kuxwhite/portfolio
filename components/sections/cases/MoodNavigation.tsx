@@ -13,34 +13,35 @@ const artwork = {
   mobileMap: { file: "mobile-map", width: 151, height: 173, sizes: "calc((min(100vw, 520px) - 48px) * 151 / 342)" },
 };
 
-function PreviewImage({ name, alt }: { name: keyof typeof artwork; alt: string }) {
+function PreviewImage({ name, alt, lang }: { lang: string; name: keyof typeof artwork; alt: string }) {
   const { file, width, height, sizes } = artwork[name];
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img {...artworkSources(`cases/screen-1/${file}`, width)} sizes={sizes}
+    <img {...artworkSources(`cases/screen-1/${lang === "ru" ? "ru/" : ""}${file}`, width)} sizes={sizes}
       width={width} height={height} alt={alt} loading="lazy" decoding="async" fetchPriority="low"
       draggable={false} className="block h-auto w-full" />
   );
 }
 
 export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string }) {
+  const lang = t.stripLabel === "Case screens" ? "en" : "ru";
   const linkLabel = `${t.cta} Moud`;
   return (
     <>
       <div className="hidden w-full justify-center md:flex">
         <CaseStrip label={t.stripLabel} linkLabel={linkLabel} href={href}>
           <div className="case-auth">
-            <MoodFlow label={t.stripLabel} desktop />
+            <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} desktop />
           </div>
           <div className="case-middle">
             <div className="case-debit">
-              <FlipCard label={t.previews.debit} flipLabel={t.cardFlip} previewScale={276 / 322} />
+              <FlipCard language={t.stripLabel === "Case screens" ? "en" : "ru"} label={t.previews.debit} flipLabel={t.cardFlip} previewScale={276 / 322} />
             </div>
-            <PreviewImage name="overview" alt={t.previews.overview} />
-            <PreviewImage name="map" alt={t.previews.map} />
+            <PreviewImage lang={lang} name="overview" alt={t.previews.overview} />
+            <PreviewImage lang={lang} name="map" alt={t.previews.map} />
           </div>
           <div className="case-settings">
-            <PreviewImage name="settings" alt={t.previews.settings} />
+            <PreviewImage lang={lang} name="settings" alt={t.previews.settings} />
           </div>
         </CaseStrip>
       </div>
@@ -48,8 +49,8 @@ export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string 
         <CasePreviewLink label={linkLabel} href={href} className="flex flex-col gap-2">
           <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
           <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
-            <PreviewImage name="mobileOverview" alt={t.previews.overview} />
-            <PreviewImage name="mobileMap" alt={t.previews.map} />
+            <PreviewImage lang={lang} name="mobileOverview" alt={t.previews.overview} />
+            <PreviewImage lang={lang} name="mobileMap" alt={t.previews.map} />
           </div>
         </CasePreviewLink>
       </div>

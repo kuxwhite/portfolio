@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { AuthMotionPreview, FACE_ID_START } from "@/components/motion/AuthMotionPreview";
@@ -8,6 +8,9 @@ import { asset } from "@/lib/asset";
 import { E, sample, track, useTimeline } from "@/lib/motion/timeline";
 import { FlipCard, NumberChip } from "./FlipCard";
 
+const FlowLanguage = createContext(false);
+const ru: Record<string,string> = {"Debit":"Дебетовая","Premium":"Премиум","Payroll":"Зарплатная","Debit •• 3688":"Дебетовая •• 3688","Transfer":"Перевести","Top up":"Пополнить","Pay":"Оплатить","Total balance":"Общий баланс","Cards":"Карты","Accounts":"Счета","Deposits":"Вклады","Loans":"Кредиты","Card settings":"Настройки карты","Freeze card":"Заморозка карты","Off":"Выключена","On":"Включена","Change PIN":"Изменить PIN-код","Reissue card":"Перевыпустить карту","Card statement":"Выписка по карте","Rename":"Переименовать","Terms & fees":"Условия и комиссии","Block card":"Заблокировать карту"};
+function useCopy() { const english = useContext(FlowLanguage); return (text:string) => english ? text : (ru[text] ?? text); }
 const WIDTH = 350;
 const HEIGHT = 436;
 const PHONE_SCALE = 272 / 402;
@@ -20,8 +23,8 @@ const SETTINGS_SCROLL = 430.68564 * FIGMA_SCALE;
 const CAROUSEL_TRAVEL = 237.49;
 // Native Figma Motion timeline: dsr03kDCfjce1gVwI2N9Sy / 1854:82490.
 const DURATION = 20;
-const DEBIT_BALANCE = 2400;
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const DEBIT_BALANCE = 132400;
+const money = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 });
 const STOPS = [0, 0.08, 0.17, 0.25, 0.34, 0.43, 0.53, 0.68, 0.79, 0.89, 1];
 
 // Bake the existing tilt spring once. Playback and scrubbing sample the same
@@ -55,7 +58,9 @@ function Artwork({ name, className }: { name: string; className?: string }) {
 }
 
 function DesignArtwork({ name, className, width, height, alt = "" }: { name: string; className?: string; width: number; height: number; alt?: string }) {
-  return <Image src={asset(`motion/mood/${name}.webp`)} className={className} alt={alt} width={width} height={height} draggable={false} />;
+  const english = useContext(FlowLanguage);
+  const localized = !english && ["cashback-banner", "linked-account", "premium"].includes(name);
+  return <Image src={asset(`motion/mood/${localized ? "ru/" : ""}${name}.webp`)} className={className} alt={alt} width={width} height={height} draggable={false} />;
 }
 
 function ScreenHeader({ premium, sticky, glass, frost, scroll, actionOpacity }: {
@@ -66,6 +71,7 @@ function ScreenHeader({ premium, sticky, glass, frost, scroll, actionOpacity }: 
   scroll: MotionValue<number>;
   actionOpacity: MotionValue<number>;
 }) {
+  const copy = useCopy();
   const dotsOpacity = useTransform(sticky, (value) => 1 - value);
   const activeDotX = useTransform(premium, [0, 1], [0, 6]);
   const premiumDotOpacity = useTransform(premium, [0, 1], [1, 0]);
@@ -103,7 +109,7 @@ function ScreenHeader({ premium, sticky, glass, frost, scroll, actionOpacity }: 
         </div>
         <div className="absolute top-[8.12px] right-[13.53px] whitespace-nowrap text-right text-[10.83px] leading-[13.53px] font-medium">
           <p>{money.format(DEBIT_BALANCE)}</p>
-          <p className="text-[8.12px] leading-[10.83px] font-normal text-[#707070]">Debit •• 3688</p>
+          <p className="text-[8.12px] leading-[10.83px] font-normal text-[#707070]">{copy("Debit •• 3688")}</p>
         </div>
       </motion.div>
     </>
@@ -130,12 +136,13 @@ const actions = [
 ];
 
 function CardActions({ opacity }: { opacity: MotionValue<number> }) {
+  const copy = useCopy();
   return (
     <motion.div aria-hidden className="absolute inset-x-[24px] top-[307px] flex" style={{ opacity }}>
       {actions.map(({ label, icon, fill }) => (
         <div key={icon} className="flex flex-1 flex-col items-center gap-[8px] text-[9.5px] leading-[13.5px]">
           <span className={`grid size-[38px] place-items-center rounded-full ${fill}`}><Artwork name={icon} /></span>
-          <span>{label}</span>
+          <span>{copy(label)}</span>
         </div>
       ))}
     </motion.div>
@@ -152,12 +159,13 @@ function LinkedAccount() {
 
 const accounts = [
   { name: "Debit", number: "3688", amount: DEBIT_BALANCE, artwork: "mini-debit" },
-  { name: "Premium", number: "3812", amount: 15750, artwork: "mini-premium" },
-  { name: "Payroll", number: "4185", amount: 300, artwork: "mini-payroll" },
+  { name: "Premium", number: "3812", amount: 487500, artwork: "mini-premium" },
+  { name: "Payroll", number: "4185", amount: 85000, artwork: "mini-payroll" },
 ];
-const [totalWhole, totalFraction] = money.format(accounts.reduce((total, account) => total + account.amount, 0)).split(".");
+const totalWhole = money.format(accounts.reduce((total, account) => total + account.amount, 0));
 
 function Dashboard({ slide, debitScale }: { slide: MotionValue<number>; debitScale: MotionValue<number> }) {
+  const copy = useCopy();
   return (
     <>
       <div className="absolute inset-x-[10.83px] top-[47.36px] flex items-start justify-between">
@@ -165,14 +173,14 @@ function Dashboard({ slide, debitScale }: { slide: MotionValue<number>; debitSca
         <DesignArtwork name="bank-toolbar" width={66} height={31} />
       </div>
       <div className="absolute inset-x-[10.83px] top-[108.816px]">
-        <p className="text-[11.5px] leading-[14.89px] tracking-[0.005em] text-[#707070]">Total balance</p>
-        <p data-total-balance className="absolute top-[26.078px] whitespace-nowrap text-[32.48px] leading-[36.54px] font-medium tracking-[-0.03em]">{totalWhole}<span className="text-[21.65px] leading-[36.54px] tracking-[-0.015em] text-[#707070]">.{totalFraction}</span></p>
+        <p className="text-[11.5px] leading-[14.89px] tracking-[0.005em] text-[#707070]">{copy("Total balance")}</p>
+        <p data-total-balance className="absolute top-[26.078px] whitespace-nowrap text-[32.48px] leading-[36.54px] font-medium tracking-[-0.03em]">{totalWhole}</p>
       </div>
         <div data-dashboard-tabs className="absolute top-[193.828px] left-[10.83px] flex h-[26.419px] gap-[10.83px] text-[13.53px] leading-[16.24px] font-medium text-[#818181]">
           <span className="relative h-full text-[#131313]">
-            Cards<span data-tab-indicator className="absolute bottom-0 left-1/2 h-[1.353px] w-[27.065px] -translate-x-1/2 rounded-full bg-current" />
+            {copy("Cards")}<span data-tab-indicator className="absolute bottom-0 left-1/2 h-[1.353px] w-[27.065px] -translate-x-1/2 rounded-full bg-current" />
           </span>
-          <span>Accounts</span><span>Deposits</span><span>Loans</span>
+          <span>{copy("Accounts")}</span><span>{copy("Deposits")}</span><span>{copy("Loans")}</span>
         </div>
       <motion.div data-product-cards className="absolute top-[231.073px] left-[10.83px] flex gap-[8.12px]" style={{ x: slide }}>
         {accounts.map(({ name, number, amount, artwork }) => (
@@ -182,7 +190,7 @@ function Dashboard({ slide, debitScale }: { slide: MotionValue<number>; debitSca
               <DesignArtwork name={artwork} width={125} height={87} className="absolute top-[-0.76px] left-[-1.51px] h-[21.98px] w-[31.44px] max-w-none" />
             </div>
             <div data-product-info className="absolute top-[46.945px] inset-x-[10.83px] h-[47.78px] whitespace-nowrap">
-              <p className="absolute top-0 text-[9.47px] leading-[13.53px] tracking-[0.01em] text-[#818181]">{name}</p>
+              <p className="absolute top-0 text-[9.47px] leading-[13.53px] tracking-[0.01em] text-[#818181]">{copy(name)}</p>
               <p className="absolute top-[16.264px] text-[11.5px] leading-[14.89px] font-medium tracking-[0.005em]">{money.format(amount)}</p>
               <p className="absolute top-[34.223px] text-[9.47px] leading-[13.53px] tracking-[0.01em] text-[#707070]">••{number}</p>
             </div>
@@ -205,6 +213,7 @@ const settings = [
 ];
 
 function CardSettings({ frozen, frost, press }: { frozen: boolean; frost: MotionValue<number>; press: MotionValue<number> }) {
+  const copy = useCopy();
   const switchColor = useTransform(frost, [0, 1], ["#e3e3e3", "#11ca5f"]);
   const thumbX = useTransform(frost, [0, 1], [0, 14]);
   return (
@@ -212,14 +221,14 @@ function CardSettings({ frozen, frost, press }: { frozen: boolean; frost: Motion
       className="absolute left-0 h-[940px] w-[402px] origin-top-left rounded-t-[32px] bg-white"
       style={{ top: SETTINGS_TOP, transform: `scale(${PHONE_SCALE})` }}
     >
-      <p className="absolute top-6 left-4 text-[20px] leading-6 font-medium">Card settings</p>
+      <p className="absolute top-6 left-4 text-[20px] leading-6 font-medium">{copy("Card settings")}</p>
       <div className="absolute inset-x-4 top-[68px] h-[436px]">
         {settings.map(({ label, detail, icon, top }) => (
           <div key={icon} className="absolute inset-x-0 flex h-11 items-center gap-3 text-[16px] leading-5" style={{ top }}>
             <DesignArtwork name={`setting-${icon}`} width={44} height={44} className="shrink-0" />
             <span className={`flex-1 ${icon === "block" ? "text-[#ff3b30]" : ""}`}>
-              {label}
-              {detail && <span className="mt-1 block text-[14px] leading-5 text-[#707070]">{icon === "freeze" && frozen ? "On" : detail}</span>}
+              {copy(label)}
+              {detail && <span className="mt-1 block text-[14px] leading-5 text-[#707070]">{copy(icon === "freeze" && frozen ? "On" : detail)}</span>}
             </span>
             {icon === "freeze" ? (
               <motion.span data-freeze-switch={frozen ? "on" : "off"} className="relative h-7 w-[54px] rounded-full" style={{ backgroundColor: switchColor, scale: press }}>
@@ -416,14 +425,14 @@ export function MoodFlow({ label, lab = false, english = false, desktop = false 
   const playbackLabel = playing ? (english ? "Pause" : "Пауза") : (english ? "Replay" : "Воспроизвести");
 
   return (
-    <div className="relative w-full">
+    <FlowLanguage.Provider value={english}><div className="relative w-full">
       <div ref={attachStage} role="group" aria-label={label} className="relative w-full overflow-hidden" style={{ aspectRatio: `${width} / ${height}`, borderRadius: 80 * scale, background: desktop ? "#f7f7f7" : "#efefef" }} data-mood-stage data-flow-scene={scene}>
         {/* Keep the border in the final coordinate space so it is always 2 CSS px. */}
         <motion.div aria-hidden className="pointer-events-none absolute z-10 border-2 border-black/8" style={{ left: phoneX * scale - 2, top: phoneY * scale - 2, width: 272 * phoneScale + 4, height: 591.36 * phoneScale + 4, borderRadius: phoneRadius * phoneScale + 2, y: reduce ? 0 : phoneShellY }} />
         <div className="absolute h-[591.36px] w-[272px] origin-top-left" style={{ left: phoneX * scale, top: phoneY * scale, transform: `scale(${phoneScale})` }}>
-          <motion.div className="absolute inset-0 overflow-hidden bg-[#f7f7f7] text-[#131313]" style={{ borderRadius: phoneRadius, y: reduce ? 0 : phoneLift, fontFamily: "var(--portfolio-font-family-rounded)" }} data-mood-phone>
+          <motion.div className="absolute inset-0 overflow-hidden bg-[#f7f7f7] text-[#131313]" style={{ borderRadius: phoneRadius, y: reduce ? 0 : phoneLift, fontFamily: "var(--portfolio-font-family-rounded, \"SF Pro Rounded\", sans-serif)" }} data-mood-phone>
             <motion.div className="absolute inset-0" style={{ opacity: reduce ? 0 : authOpacity }} aria-hidden={showCard || Boolean(reduce) || scene === 2}>
-              <AuthMotionPreview layout="flow" timeline={auth} faceOnly />
+              <AuthMotionPreview layout="flow" timeline={auth} english={english} faceOnly />
             </motion.div>
             <motion.div className="pointer-events-none absolute inset-0 bg-[#f7f7f7]" style={{ opacity: reduce ? 0 : homeOpacity, visibility: reduce ? "hidden" : homeVisibility, x: reduce ? 0 : homePanelX }} aria-hidden={scene !== 2 || Boolean(reduce)}>
               <Dashboard slide={homeX} debitScale={homeScale} />
@@ -433,7 +442,7 @@ export function MoodFlow({ label, lab = false, english = false, desktop = false 
                 <motion.div className="absolute inset-0" style={{ x: reduce ? 0 : carouselX }}>
                   <PremiumCard />
                   <motion.div className="absolute top-[130px] left-[27.065px] h-[142.09px] w-[217.871px]" inert={!reduce && (scene === 4 || scene === 6)} onClickCapture={takeOverCard} onKeyDownCapture={(event) => { if (event.key === "Enter" || event.key === " ") takeOverCard(); }}>
-                    <FlipCard label="Debit" flipLabel="Show or hide card details" previewScale={CARD_SCALE} balance={DEBIT_BALANCE} cardNumber="2200 7012 4589 3688" expires="08/30" cvv="417" scene={{ x: lightX, y: lightY, strength, angle, maxTilt: 0, rotateX: debitPitch, lift: debitScale }}
+                    <FlipCard language={english ? "en" : "ru"} label={english ? "Debit" : "Дебетовая"} flipLabel="Show or hide card details" previewScale={CARD_SCALE} balance={DEBIT_BALANCE} cardNumber="2200 7012 4589 3688" expires="08/30" cvv="417" scene={{ x: lightX, y: lightY, strength, angle, maxTilt: 0, rotateX: debitPitch, lift: debitScale }}
                       frontArtwork={
                         <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: frost }}>
                           <div className="absolute inset-0 bg-[#808080]/18 mix-blend-saturation" />
@@ -465,6 +474,6 @@ export function MoodFlow({ label, lab = false, english = false, desktop = false 
           {playbackLabel}
         </button>
       )}
-    </div>
+    </div></FlowLanguage.Provider>
   );
 }

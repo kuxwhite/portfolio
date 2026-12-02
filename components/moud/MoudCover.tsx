@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/asset";
+import type { Lang } from "@/lib/content";
 import layouts from "./cover-frames.json";
 
 const screens = ["face-id", "loan", "home", "debit", "history"] as const;
@@ -17,7 +18,7 @@ function pose(phone: Phone, layout: Layout, frame: number[]) {
   };
 }
 
-export function MoudCover({ label }: { label: string }) {
+export function MoudCover({ label, lang }: { label: string; lang: Lang }) {
   const cover = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function MoudCover({ label }: { label: string }) {
               ...pose(phone, layout, phone.frames[0]),
             }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset(`moud-case/cover/${screens[index]}.webp`)} alt="" draggable={false} width={640} height={1392} />
+              <img src={asset(`moud-case/${lang}/cover/${screens[index]}.webp`)} alt="" draggable={false} width={640} height={1392} />
             </div>
           ))}
         </div>

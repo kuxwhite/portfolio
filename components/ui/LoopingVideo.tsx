@@ -25,6 +25,12 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
     let visible = !("IntersectionObserver" in window);
     let restartAt = 0;
     let timer: number | undefined;
+    let useFallback = false;
+    const retryWithFallback = () => {
+      if (!fallbackSource || useFallback) return;
+      useFallback = true;
+      sync();
+    };
 
     function sync() {
       if (!player) return;
@@ -47,8 +53,8 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
       }
 
       const preferred = layout.matches && desktopSource ? desktopSource : source;
-      const nextSource = fallbackSource && !player.canPlayType('video/mp4; codecs="avc1.640028"')
-        && player.canPlayType('video/webm; codecs="vp9"') ? fallbackSource : preferred;
+      const nextSource = fallbackSource && (useFallback || (!player.canPlayType('video/mp4; codecs="avc1.640028"')
+        && player.canPlayType('video/webm; codecs="vp9"'))) ? fallbackSource : preferred;
       if (player.getAttribute("src") !== nextSource) {
         delete player.dataset.videoStarted;
         delete player.dataset.videoReturning;
@@ -69,7 +75,9 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
         if (restartFadeMs) player.dataset.videoReturning = "true";
         player.currentTime = 0;
       }
-      if (player.paused) void player.play().catch(() => {});
+      if (player.paused) void player.play().catch((error: DOMException) => {
+        if (error.name === "NotSupportedError") retryWithFallback();
+      });
     }
 
     const end = () => {
@@ -90,6 +98,7 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
     observer?.observe(player);
     player.addEventListener("ended", end);
     player.addEventListener("playing", playing);
+    player.addEventListener("error", retryWithFallback);
     layout.addEventListener("change", sync);
     reducedMotion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
@@ -101,6 +110,7 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
       player.pause();
       player.removeEventListener("ended", end);
       player.removeEventListener("playing", playing);
+      player.removeEventListener("error", retryWithFallback);
       layout.removeEventListener("change", sync);
       reducedMotion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);

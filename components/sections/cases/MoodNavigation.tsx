@@ -49,8 +49,12 @@ export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string 
         <CasePreviewLink label={linkLabel} href={href} className="flex flex-col gap-2">
           <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
           <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
-            <PreviewImage lang={lang} name="mobileOverview" alt={t.previews.overview} />
-            <PreviewImage lang={lang} name="mobileMap" alt={t.previews.map} />
+            <div className="overflow-hidden rounded-[32px] bg-[#f7f7f7]">
+              <PreviewImage lang={lang} name="mobileOverview" alt={t.previews.overview} />
+            </div>
+            <div className="overflow-hidden rounded-[32px] bg-[#f7f7f7]">
+              <PreviewImage lang={lang} name="mobileMap" alt={t.previews.map} />
+            </div>
           </div>
         </CasePreviewLink>
       </div>

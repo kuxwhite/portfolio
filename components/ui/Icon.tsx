@@ -2,6 +2,7 @@ import { asset } from "@/lib/asset";
 
 export type IconName =
   | "arrow-left"
+  | "arrow-up"
   | "arrow-up-right"
   | "arrow-up-right-inverse"
   | "arrow-up-right-muted"

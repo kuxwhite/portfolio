@@ -12,7 +12,7 @@ export function HomePage({ lang }: { lang: Lang }) {
   const t = content[lang];
   return (
     <>
-      <div className="language-page relative">
+      <div id="page-top" className="language-page relative">
         <Header t={t.header} lang={lang} />
         <main>
           <Hero t={t.hero} lang={lang} />
@@ -20,13 +20,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           <Experience t={t.experience} />
           <Visuals t={t.visuals} lang={lang} />
         </main>
-        <ContactFooter lang={lang}>
-          {lang === "ru" ? (
-            <>Напиши, куда угодно — обсудим<br className="hidden md:block" />{" "}твою вакансию, продукт или идею</>
-          ) : (
-            <>Get in touch and let’s talk<br className="hidden md:block" />{" "}about your role, product, or idea</>
-          )}
-        </ContactFooter>
+        <ContactFooter lang={lang} />
       </div>
       <ScrollActions revealAfter="hero-actions" label={lang === "ru" ? "Быстрые контакты" : "Quick contact"} />
       <ScrollThumb />

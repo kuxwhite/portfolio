@@ -4,7 +4,6 @@ import { MoudCover } from "@/components/moud/MoudCover";
 import { ProductTabs } from "@/components/moud/ProductTabs";
 import { ScrollActions } from "@/components/page/ScrollActions";
 import { ScrollThumb } from "@/components/page/ScrollThumb";
-import { ContactFooter } from "@/components/sections/ContactFooter";
 import { Header } from "@/components/sections/Header";
 import { asset } from "@/lib/asset";
 import { content, type Lang } from "@/lib/content";
@@ -128,9 +127,10 @@ export function MoudCasePage({ lang }: { lang: Lang }) {
         </div>
       </CaseSection>
 
-      <ContactFooter lang={lang} />
     </main>
-      <ScrollActions revealAfter="moud-section-loan" back={{ href: homeHref, label: ru ? "Вернуться на главную" : "Back to home" }} label={ru ? "Навигация по кейсу" : "Case navigation"} />
+      <ScrollActions revealAfter="moud-section-loan" switchToTopAt="moud-section-qr"
+        back={{ href: homeHref, label: ru ? "Вернуться на главную" : "Back to home" }}
+        topLabel={ru ? "Вернуться наверх" : "Back to top"} label={ru ? "Навигация по кейсу" : "Case navigation"} />
       <ScrollThumb />
     </>
   );

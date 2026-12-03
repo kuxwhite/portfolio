@@ -327,6 +327,24 @@ html::-webkit-scrollbar {
   pointer-events: auto;
 }
 
+.scroll-action-top {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none !important;
+}
+
+.scroll-action-top[data-revealed] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto !important;
+}
+
+.scroll-actions [data-scroll-top] .scroll-action-rotating-arrow {
+  transform: rotate(90deg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .scroll-actions {
     transition: transform 240ms cubic-bezier(.2,.75,.25,1), opacity 180ms ease, visibility 0s linear 240ms;
@@ -334,6 +352,18 @@ html::-webkit-scrollbar {
 
   .scroll-actions[data-visible] {
     transition-delay: 0s;
+  }
+
+  .scroll-action-top {
+    transition: transform 180ms cubic-bezier(.2,.75,.25,1), opacity 180ms ease, visibility 0s linear 180ms;
+  }
+
+  .scroll-action-top[data-revealed] {
+    transition-delay: 0s;
+  }
+
+  .scroll-action-rotating-arrow {
+    transition: transform 240ms cubic-bezier(.77,0,.175,1);
   }
 }
 

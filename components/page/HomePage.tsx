@@ -20,7 +20,8 @@ export function HomePage({ lang }: { lang: Lang }) {
           <Visuals t={t.visuals} lang={lang} />
         </main>
       </div>
-      <ScrollActions revealAfter="hero-actions" topLabel={lang === "ru" ? "Вернуться наверх" : "Back to top"}
+      <ScrollActions revealAfter="hero-actions" revealTopNearEndOf="visuals"
+        topLabel={lang === "ru" ? "Вернуться наверх" : "Back to top"}
         label={lang === "ru" ? "Быстрые контакты" : "Quick contact"} />
       <ScrollThumb />
     </>

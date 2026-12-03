@@ -5,21 +5,22 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { links } from "@/lib/site";
 
-export function ScrollActions({ revealAfter, back, switchToTopAt, topLabel, label }: {
+export function ScrollActions({ revealAfter, back, switchToTopAt, revealTopNearEndOf, topLabel, label }: {
   revealAfter: string;
   back?: { href: string; label: string };
   switchToTopAt?: string;
+  revealTopNearEndOf?: string;
   topLabel: string;
   label: string;
 }) {
   const [visible, setVisible] = useState(false);
-  const [showTop, setShowTop] = useState(!back);
+  const [showTop, setShowTop] = useState(false);
   const isCase = Boolean(back);
 
   useEffect(() => {
     const intro = document.getElementById(revealAfter);
-    const lastSection = switchToTopAt ? document.getElementById(switchToTopAt) : null;
-    if (!intro || (switchToTopAt && !lastSection)) return;
+    const topTrigger = document.getElementById(switchToTopAt ?? revealTopNearEndOf ?? "");
+    if (!intro || !topTrigger) return;
     let frame = 0;
     let start = 0;
     let switchAt = 0;
@@ -30,7 +31,7 @@ export function ScrollActions({ revealAfter, back, switchToTopAt, topLabel, labe
       frame = 0;
       const y = window.scrollY;
       const next = isCase ? y > start : y >= start;
-      const nextTop = !isCase || y >= switchAt;
+      const nextTop = y >= switchAt;
       if (next !== shown) {
         shown = next;
         setVisible(next);
@@ -45,7 +46,10 @@ export function ScrollActions({ revealAfter, back, switchToTopAt, topLabel, labe
       const y = window.scrollY;
       const introBounds = intro.getBoundingClientRect();
       start = isCase ? Math.max(0, introBounds.top + y - viewport) : introBounds.bottom + y;
-      if (lastSection) switchAt = lastSection.getBoundingClientRect().top + y - viewport / 2;
+      const topBounds = topTrigger.getBoundingClientRect();
+      switchAt = isCase
+        ? topBounds.top + y - viewport / 2
+        : topBounds.bottom + y - viewport * 1.25;
       if (!frame) update();
     };
     const queue = () => {
@@ -58,21 +62,27 @@ export function ScrollActions({ revealAfter, back, switchToTopAt, topLabel, labe
     const resize = new ResizeObserver(measure);
     resize.observe(document.body);
     resize.observe(intro);
-    if (lastSection) resize.observe(lastSection);
+    resize.observe(topTrigger);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", measure);
     };
-  }, [revealAfter, isCase, switchToTopAt]);
+  }, [revealAfter, isCase, switchToTopAt, revealTopNearEndOf]);
 
   return (
     <nav className="scroll-actions" aria-label={label} inert={!visible} data-visible={visible || undefined}>
-      {back && !showTop ? (
-        <Button href={back.href} data-case-back variant="secondary" size="sm" content="icon" aria-label={back.label} icon={<Icon name="arrow-left" />} />
+      {back ? (
+        <Button href={showTop ? "#page-top" : back.href}
+          data-case-back={showTop ? undefined : ""} data-scroll-top={showTop ? "" : undefined}
+          variant="secondary" size="sm" content="icon" aria-label={showTop ? topLabel : back.label}
+          icon={<Icon name="arrow-left" className="scroll-action-rotating-arrow" />} />
       ) : (
-        <Button href="#page-top" data-scroll-top variant="secondary" size="sm" content="icon" aria-label={topLabel} icon={<Icon name="arrow-up" />} />
+        <Button href="#page-top" data-scroll-top data-revealed={showTop || undefined}
+          variant="secondary" size="sm" content="icon" aria-label={topLabel}
+          className="scroll-action-top" tabIndex={showTop ? 0 : -1} aria-hidden={!showTop}
+          icon={<Icon name="arrow-up" />} />
       )}
       <Button href={links.telegram} size="sm" content="text-icon" label="Telegram" className="ml-auto pr-2.5! text-[16px]!" icon={<Icon name="paperplane" />} />
     </nav>

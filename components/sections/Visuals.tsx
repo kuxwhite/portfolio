@@ -56,7 +56,7 @@ function Columns({ layout, className, lang }: { layout: Tile[][]; className: str
 
 export function Visuals({ t, lang }: { t: Content["visuals"]; lang: Lang }) {
   return (
-    <section aria-labelledby="visuals-title" className="flex flex-col items-center gap-(--portfolio-section-gap) px-(--page-padding-x) py-(--portfolio-section-gap)">
+    <section id="visuals" aria-labelledby="visuals-title" className="flex flex-col items-center gap-(--portfolio-section-gap) px-(--page-padding-x) py-(--portfolio-section-gap)">
       <h2 id="visuals-title" className="type-overline text-center text-fg-primary">{t.title}</h2>
       <Columns layout={DESKTOP} className="hidden md:flex" lang={lang} />
       <Columns layout={MOBILE} className="flex md:hidden" lang={lang} />

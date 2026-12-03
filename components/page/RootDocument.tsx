@@ -13,9 +13,17 @@ export const viewport: Viewport = {
 
 export function metadataFor(lang: Lang): Metadata {
   return {
+    metadataBase: new URL("https://kux.layero.app"),
     title: content[lang].meta.title,
     description: content[lang].meta.description,
     alternates: { languages: { ru: "/", en: "/en/" } },
+    openGraph: {
+      type: "website",
+      title: content[lang].meta.title,
+      description: content[lang].meta.description,
+      locale: lang === "ru" ? "ru_RU" : "en_US",
+      url: lang === "ru" ? "/" : "/en/",
+    },
   };
 }
 

@@ -123,7 +123,7 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
   const syncRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) want.current = false;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0;
     let last = 0;
     let timer: number | undefined;
@@ -164,7 +164,7 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
       raf = requestAnimationFrame(tick);
     }
     const sync = () => {
-      const run = want.current && visible.current && !document.hidden;
+      const run = want.current && !reducedMotion.matches && visible.current && !document.hidden;
       stop();
       if (run) {
         if (pauseRemaining.current > 0) hold();
@@ -185,11 +185,13 @@ export function useTimeline(duration: number, { autoplay = true, pauseMs = PLAYB
     if (io && target) io.observe(target);
     else visible.current = true;
     document.addEventListener("visibilitychange", sync);
+    reducedMotion.addEventListener("change", sync);
     sync();
     return () => {
       stop();
       io?.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      reducedMotion.removeEventListener("change", sync);
     };
   }, [duration, pauseMs, startAt, target, time]);
 

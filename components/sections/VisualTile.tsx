@@ -22,7 +22,6 @@ export function VisualTile({ ratio, media, radius }: { ratio: [number, number]; 
           <img src={asset(media.poster)} alt="" loading="lazy" className="absolute inset-0 block size-full object-cover" />
           <LoopingVideo
             source={asset(media.src)}
-            poster={asset(media.poster)}
             pauseMs={1200}
             restartFadeMs={280}
             aria-label={media.label}

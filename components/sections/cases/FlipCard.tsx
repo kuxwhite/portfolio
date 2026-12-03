@@ -143,7 +143,7 @@ function Face({ back, thickness, scene, children }: { back?: boolean; thickness:
       {/* Bake only the static SVG surface at 3×; text and lighting remain live.
           This avoids re-sampling procedural noise whenever the 3D layer changes. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={asset("cases/card/surface.webp")} width={W} height={H} alt="" aria-hidden draggable={false} className="absolute inset-0 size-full" />
+      <img src={asset("cases/card/surface.webp")} width={W} height={H} alt="" aria-hidden draggable={false} loading="lazy" className="absolute inset-0 size-full" />
       {children}
     </>
   );

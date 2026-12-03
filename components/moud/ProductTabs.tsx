@@ -29,7 +29,7 @@ function ProductCard({ lang }: { lang: Lang }) {
 
   const face = (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={asset(`moud-case/${lang}/product-card-face.webp`)} alt="" aria-hidden draggable={false} width={322} height={210} className="absolute inset-0 size-full" />
+    <img src={asset(`moud-case/${lang}/product-card-face.webp`)} alt="" aria-hidden draggable={false} width={322} height={210} loading="lazy" className="absolute inset-0 size-full" />
   );
 
   return (

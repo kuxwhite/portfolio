@@ -14,7 +14,6 @@ export function MoudFlowPreview({ flow, label, lang }: { lang: Lang; flow: "loan
       <LoopingVideo
         source={media(`${lang}/${flow}.mp4`)}
         fallbackSource={media(`${lang}/${flow}.webm`)}
-        poster={poster}
         width={402}
         height={874}
         aria-label={label}

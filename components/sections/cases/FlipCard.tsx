@@ -7,12 +7,12 @@ import {
   useMotionTemplate,
   useMotionValueEvent,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
 import { asset } from "@/lib/asset";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 /*
  * Debit card from the Moud case (Figma "Карта · текущая", 1428:55451): front with the balance and

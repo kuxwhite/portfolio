@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 /*
  * Scroll reveal for the visual tiles: each tile rises from below, scaling up from slightly smaller,

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import { content, type Lang } from "@/lib/content";
+import { siteOrigin } from "@/lib/site";
 import { languageNavigation } from "./languageNavigation";
 import "@fontsource/geist-mono/500.css";
 import "@/app/globals.css";
@@ -13,10 +14,10 @@ export const viewport: Viewport = {
 
 export function metadataFor(lang: Lang): Metadata {
   return {
-    metadataBase: new URL("https://kux.layero.app"),
+    metadataBase: new URL(siteOrigin),
     title: content[lang].meta.title,
     description: content[lang].meta.description,
-    alternates: { languages: { ru: "/", en: "/en/" } },
+    alternates: { canonical: lang === "ru" ? "/" : "/en/", languages: { ru: "/", en: "/en/" } },
     openGraph: {
       type: "website",
       title: content[lang].meta.title,

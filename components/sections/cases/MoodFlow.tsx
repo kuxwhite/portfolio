@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { AuthMotionPreview, FACE_ID_START } from "@/components/motion/AuthMotionPreview";
 import { asset } from "@/lib/asset";
 import { E, sample, track, useTimeline } from "@/lib/motion/timeline";

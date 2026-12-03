@@ -3,24 +3,20 @@
 import { useEffect, useRef, type VideoHTMLAttributes } from "react";
 import { PLAYBACK_PAUSE_MS } from "@/lib/motion/playback";
 
-const desktop = "(min-width: 768px)";
-
 type Props = Omit<VideoHTMLAttributes<HTMLVideoElement>, "src" | "loop" | "autoPlay"> & {
   source: string;
-  desktopSource?: string;
   fallbackSource?: string;
   pauseMs?: number;
   restartFadeMs?: number;
 };
 
-export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = PLAYBACK_PAUSE_MS, restartFadeMs = 0, ...props }: Props) {
+export function LoopingVideo({ source, fallbackSource, pauseMs = PLAYBACK_PAUSE_MS, restartFadeMs = 0, ...props }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const player = ref.current;
     if (!player) return;
 
-    const layout = matchMedia(desktop);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = !("IntersectionObserver" in window);
     let restartAt = 0;
@@ -52,9 +48,8 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
         return;
       }
 
-      const preferred = layout.matches && desktopSource ? desktopSource : source;
       const nextSource = fallbackSource && (useFallback || (!player.canPlayType('video/mp4; codecs="avc1.640028"')
-        && player.canPlayType('video/webm; codecs="vp9"'))) ? fallbackSource : preferred;
+        && player.canPlayType('video/webm; codecs="vp9"'))) ? fallbackSource : source;
       if (player.getAttribute("src") !== nextSource) {
         delete player.dataset.videoStarted;
         delete player.dataset.videoReturning;
@@ -99,7 +94,6 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
     player.addEventListener("ended", end);
     player.addEventListener("playing", playing);
     player.addEventListener("error", retryWithFallback);
-    layout.addEventListener("change", sync);
     reducedMotion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     sync();
@@ -111,11 +105,10 @@ export function LoopingVideo({ source, desktopSource, fallbackSource, pauseMs = 
       player.removeEventListener("ended", end);
       player.removeEventListener("playing", playing);
       player.removeEventListener("error", retryWithFallback);
-      layout.removeEventListener("change", sync);
       reducedMotion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [source, desktopSource, fallbackSource, pauseMs, restartFadeMs]);
+  }, [source, fallbackSource, pauseMs, restartFadeMs]);
 
   return <video {...props} ref={ref} muted playsInline preload="none" />;
 }

@@ -61,7 +61,8 @@ function Artwork({ name, className }: { name: string; className?: string }) {
 function DesignArtwork({ name, className, width, height, alt = "" }: { name: string; className?: string; width: number; height: number; alt?: string }) {
   const english = useContext(FlowLanguage);
   const localized = !english && ["cashback-banner", "linked-account", "premium"].includes(name);
-  return <Image src={asset(`motion/mood/${localized ? "ru/" : ""}${name}.webp`)} className={className} alt={alt} width={width} height={height} draggable={false} />;
+  const compact = localized && (name === "premium" || name === "cashback-banner");
+  return <Image src={asset(`motion/mood/${localized ? "ru/" : ""}${name}${compact ? "-compact" : ""}.webp`)} className={className} alt={alt} width={width} height={height} draggable={false} />;
 }
 
 function ScreenHeader({ premium, sticky, glass, frost, scroll, actionOpacity }: {

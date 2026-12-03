@@ -1,8 +1,7 @@
 import { artworkSources } from "@/lib/artwork";
 import { CaseStrip } from "./CaseStrip";
 import { CasePreviewLink } from "./CasePreviewLink";
-import { FlipCard } from "./FlipCard";
-import { MoodFlow } from "./MoodFlow";
+import { DeferredMoodPreview } from "./DeferredMoodPreview";
 import type { Content } from "@/lib/content";
 
 const artwork = {
@@ -31,11 +30,11 @@ export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string 
       <div className="hidden w-full justify-center md:flex">
         <CaseStrip label={t.stripLabel} linkLabel={linkLabel} href={href}>
           <div className="case-auth">
-            <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} desktop />
+            <DeferredMoodPreview variant="desktop" label={t.stripLabel} english={lang === "en"} />
           </div>
           <div className="case-middle">
             <div className="case-debit">
-              <FlipCard language={t.stripLabel === "Case screens" ? "en" : "ru"} label={t.previews.debit} flipLabel={t.cardFlip} previewScale={276 / 322} />
+              <DeferredMoodPreview variant="debit" label={t.previews.debit} flipLabel={t.cardFlip} english={lang === "en"} />
             </div>
             <PreviewImage lang={lang} name="overview" alt={t.previews.overview} />
             <PreviewImage lang={lang} name="map" alt={t.previews.map} />
@@ -47,7 +46,7 @@ export function MoodNavigation({ t, href }: { t: Content["cases"]; href: string 
       </div>
       <div className="case-mobile flex w-full max-w-[520px] flex-col gap-2 px-(--page-padding-x) md:hidden">
         <CasePreviewLink label={linkLabel} href={href} className="flex flex-col gap-2">
-          <MoodFlow label={t.stripLabel} english={t.stripLabel === "Case screens"} />
+          <DeferredMoodPreview variant="mobile" label={t.stripLabel} english={lang === "en"} />
           <div className="grid grid-cols-[minmax(0,191fr)_minmax(0,151fr)] items-start gap-2">
             <div className="overflow-hidden rounded-[32px] bg-[#f7f7f7]">
               <PreviewImage lang={lang} name="mobileOverview" alt={t.previews.overview} />

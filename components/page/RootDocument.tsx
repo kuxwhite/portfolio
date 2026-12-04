@@ -29,17 +29,19 @@ export function metadataFor(lang: Lang): Metadata {
 }
 
 export function homeSocialMetadata(lang: Lang): Metadata {
-  const image = `/og/home-${lang}.gif?v=2`;
+  const image = `/og/home-${lang}.png?v=3`;
+  const video = `${siteOrigin}/og/home-${lang}.mp4?v=3`;
   return {
     openGraph: {
       ...metadataFor(lang).openGraph,
-      images: [{ url: image, width: 1200, height: 630, type: "image/gif", alt: content[lang].meta.title }],
+      images: [{ url: image, width: 1200, height: 630, type: "image/png", alt: content[lang].meta.title }],
+      videos: [{ url: video, width: 1200, height: 630, type: "video/mp4" }],
     },
     twitter: {
       card: "summary_large_image",
       title: content[lang].meta.title,
       description: content[lang].meta.description,
-      images: [`/og/home-${lang}.png?v=2`],
+      images: [image],
     },
   };
 }

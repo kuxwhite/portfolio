@@ -29,13 +29,11 @@ export function metadataFor(lang: Lang): Metadata {
 }
 
 export function homeSocialMetadata(lang: Lang): Metadata {
-  const image = `/og/home-${lang}.png?v=3`;
-  const video = `${siteOrigin}/og/home-${lang}.mp4?v=3`;
+  const image = `${siteOrigin}/og/home-${lang}.png?v=4`;
   return {
     openGraph: {
       ...metadataFor(lang).openGraph,
       images: [{ url: image, width: 1200, height: 630, type: "image/png", alt: content[lang].meta.title }],
-      videos: [{ url: video, width: 1200, height: 630, type: "video/mp4" }],
     },
     twitter: {
       card: "summary_large_image",

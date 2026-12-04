@@ -29,7 +29,7 @@ export function metadataFor(lang: Lang): Metadata {
 }
 
 export function homeSocialMetadata(lang: Lang): Metadata {
-  const image = `/og/home-${lang}.gif`;
+  const image = `/og/home-${lang}.gif?v=2`;
   return {
     openGraph: {
       ...metadataFor(lang).openGraph,
@@ -39,7 +39,7 @@ export function homeSocialMetadata(lang: Lang): Metadata {
       card: "summary_large_image",
       title: content[lang].meta.title,
       description: content[lang].meta.description,
-      images: [`/og/home-${lang}.png`],
+      images: [`/og/home-${lang}.png?v=2`],
     },
   };
 }

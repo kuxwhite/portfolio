@@ -1,5 +1,5 @@
 // Контакты и публичные материалы портфолио.
-export const siteOrigin = "https://kux.layero.app";
+export const siteOrigin = "https://kuxwhite.com";
 
 export const links = {
   telegram: "https://t.me/whitekirill",

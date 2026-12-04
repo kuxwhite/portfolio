@@ -25,7 +25,7 @@ export function Hero({ t, lang }: { t: Content["hero"]; lang: Lang }) {
         <Button href={links.cv[lang]} download variant="secondary" size="sm" content="text-icon"
           label={lang === "ru" ? "Резюме" : "Résumé"} icon={<Icon name="file" />} className="pr-2.5!" />
         <Button href={links.telegram} target="_blank" rel="noopener noreferrer" size="sm" content="text-icon"
-          label="Telegram" icon={<Icon name="paperplane" />} className="pr-2.5!" />
+          label="Telegram" icon={<Icon name="paperplane" />} className="telegram-shine pr-2.5!" />
       </nav>
     </section>
   );

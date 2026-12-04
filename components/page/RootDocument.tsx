@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 export function metadataFor(lang: Lang): Metadata {
   return {
     metadataBase: new URL(siteOrigin),
-    title: content[lang].meta.title,
+    title: content[lang].header.name,
     description: content[lang].meta.description,
     alternates: { canonical: lang === "ru" ? "/" : "/en/", languages: { ru: "/", en: "/en/" } },
     openGraph: {
@@ -24,6 +24,22 @@ export function metadataFor(lang: Lang): Metadata {
       description: content[lang].meta.description,
       locale: lang === "ru" ? "ru_RU" : "en_US",
       url: lang === "ru" ? "/" : "/en/",
+    },
+  };
+}
+
+export function homeSocialMetadata(lang: Lang): Metadata {
+  const image = `/og/home-${lang}.gif`;
+  return {
+    openGraph: {
+      ...metadataFor(lang).openGraph,
+      images: [{ url: image, width: 1200, height: 630, alt: content[lang].meta.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: content[lang].meta.title,
+      description: content[lang].meta.description,
+      images: [`/og/home-${lang}.png`],
     },
   };
 }
@@ -42,3 +58,4 @@ export function RootDocument({ lang, children }: { lang: Lang; children: React.R
     </html>
   );
 }
+

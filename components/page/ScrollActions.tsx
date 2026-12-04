@@ -84,7 +84,7 @@ export function ScrollActions({ revealAfter, back, switchToTopAt, revealTopNearE
           className="scroll-action-top" tabIndex={showTop ? 0 : -1} aria-hidden={!showTop}
           icon={<Icon name="arrow-up" />} />
       )}
-      <Button href={links.telegram} size="sm" content="text-icon" label="Telegram" className="ml-auto pr-2.5! text-[16px]!" icon={<Icon name="paperplane" />} />
+      <Button href={links.telegram} target="_blank" rel="noopener noreferrer" size="sm" content="text-icon" label="Telegram" className="telegram-shine ml-auto pr-2.5! text-[16px]!" icon={<Icon name="paperplane" />} />
     </nav>
   );
 }

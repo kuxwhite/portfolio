@@ -2,40 +2,27 @@
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
 
-/* A restrained rim glow and passing stardust for the Telegram actions. */
-.telegram-shine {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 32%);
-  box-shadow: 0 0 0 1px rgb(0 136 255 / 18%), 0 0 12px rgb(0 136 255 / 22%), inset 0 1px rgb(255 255 255 / 30%);
-}
-.telegram-shine > span { position: relative; z-index: 1; }
-.telegram-shine::before,
+/* A brief travelling highlight on the Telegram button's rim. */
+.telegram-shine { position: relative; }
 .telegram-shine::after {
   content: "";
   position: absolute;
   inset: 0;
+  padding: 1px;
+  border-radius: inherit;
   pointer-events: none;
-}
-.telegram-shine::before {
-  background: radial-gradient(circle at 16% 28%, white 0 1px, transparent 2px),
-    radial-gradient(circle at 52% 72%, white 0 0.75px, transparent 2px),
-    radial-gradient(circle at 82% 23%, white 0 1px, transparent 2px);
-  opacity: .35;
-}
-.telegram-shine::after {
-  width: 35%;
-  left: -45%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 18%), transparent);
-  transform: skewX(-20deg);
+  background: linear-gradient(72deg, transparent 10%, rgb(255 255 255 / 85%) 50%, transparent 90%) -64px 0 / 64px 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .telegram-shine::before { animation: telegram-stars 4.5s ease-in-out infinite; }
-  .telegram-shine::after { animation: telegram-glint 5s ease-in-out infinite; }
+  .telegram-shine::after { animation: telegram-rim-shine 4.4s linear infinite; }
 }
-@keyframes telegram-stars { 50% { opacity: .75; transform: translateY(-2px); } }
-@keyframes telegram-glint { 0%, 62% { transform: translateX(0) skewX(-20deg); } 82%, 100% { transform: translateX(450px) skewX(-20deg); } }
+@keyframes telegram-rim-shine {
+  0% { background-position: -64px 0; }
+  32%, 100% { background-position: calc(100% + 64px) 0; }
+}
 
 /* Tailwind theme mapped onto Portfolio tokens only */
 @theme inline {
